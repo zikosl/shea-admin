@@ -1,13 +1,15 @@
-import { gql } from "graphql-request"
+import { gql } from "graphql-request";
 
 const CREATE_PRODUCT = gql`
-  mutation createProduct($name: String!,$price: Float!,$image: String!,$product_type_id:Int!,$brand_id:Int!) {
-    createProduct(name: $name,image:$image,price:$price,product_type_id:$product_type_id,brand_id:$brand_id) {
+  mutation createProductTemplate($brand_id: Int!, $description: String, $images: ImagesList, $name: String!, $product_type_id: Int!) {
+    createProductTemplate(brand_id: $brand_id,description:$description,images:$images,name:$name,product_type_id:$product_type_id) {
       id
       name
-      image
-      price
-      available
+      description
+      images{
+        id
+        url
+      }
       product_type_id
       brand_id
     }
@@ -16,30 +18,36 @@ const CREATE_PRODUCT = gql`
 
 // Mutation to update an existing 
 const UPDATE_PRODUCT = gql`
-  mutation updateProduct($id: Int!,$price:Float,$available:Boolean,$name: String,$image: String,$product_type_id:Int,$brand_id:Int) {
-    updateProduct(id: $id,available:$available,price:$price, name: $name,image:$image,product_type_id:$product_type_id,brand_id:$brand_id){
-        id
-        name
-        image
-        price
-        available
-        product_type_id
-        brand_id
+  mutation updateProductTemplate($description: String, $id: Int!, $name: String) {
+    updateProductTemplate(id: $id,description:$description,name: $name){
+      id
+      name
+      description
+    }
+  }
+`;
+
+// Mutation to update images of an existing
+
+const UPDATE_PRODUCT_IMAGES = gql`
+  mutation updateProductTemplateImages($id: Int!, $images: ImagesList) {
+    updateProductTemplateImages(id: $id,images:$images){
+      id
+      url
     }
   }
 `;
 
 // Mutation to delete a 
 const DELETE_PRODUCT = gql`
-  mutation deleteProduct($id: Int!) {
-    deleteProduct(id: $id) {
+  mutation deleteProductTemplate($id: Int!) {
+    deleteProductTemplate(id: $id) {
       id
     }
   }
 `;
 
 export {
-  CREATE_PRODUCT,
-  UPDATE_PRODUCT,
-  DELETE_PRODUCT
-}
+  CREATE_PRODUCT, DELETE_PRODUCT, UPDATE_PRODUCT,
+  UPDATE_PRODUCT_IMAGES
+};

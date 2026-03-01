@@ -1,17 +1,6 @@
-import { gql } from "graphql-request"
+import { gql } from "graphql-request";
 
-export const GET_ALL_CATEGORIES = gql`
-  query getAllCategories {
-    getAllCategories {
-      id
-      name
-      name_ar
-      productTypes{
-        totalProductTypes
-      }
-    }
-  }
-`;
+
 
 export const GET_ALL_BRANDS = gql`
   query getAllBrands {
@@ -29,7 +18,7 @@ export const FIND_PRODUCT_TYPE_BY_CATEGORY = gql`
       name
       name_ar
       products{
-        totalProducts
+        totalProductTemplates
       }
     }
   }

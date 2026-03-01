@@ -1,119 +1,147 @@
-import { EyeIcon, EyeOffIcon, PersonIcon } from '@/extra/icons';
+import Input from '@/components/ui/input';
+import { EyeIcon, EyeOffIcon, LockIcon, PersonIcon } from '@/extra/icons';
 import { useAuth } from '@/hooks/use-auth';
-import { Button, Input, Layout, StyleService, Text, useStyleSheet } from '@ui-kitten/components';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, TouchableOpacity, View } from 'react-native';
+import { useForm } from 'react-hook-form';
+import {
+    KeyboardAvoidingView,
+    Platform,
+    StyleSheet,
+    View,
+} from 'react-native';
+import {
+    ActivityIndicator,
+    Button,
+    TextInput as PaperTextInput,
+    Text,
+    useTheme,
+} from 'react-native-paper';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { toast } from 'sonner-native';
+import { z } from 'zod';
 
-export default (): React.ReactElement => {
-    const [email, setEmail] = useState<string>("zakariaslimi53@gmail.com");
-    const [password, setPassword] = React.useState<string>("Azerty123@");
-    const [passwordVisible, setPasswordVisible] = useState<boolean>(false);
-    const [isLoading, setIsLoading] = useState<boolean>(false);
+const signInSchema = z.object({
+    email: z.string().min(1, 'Email is required').email('Enter a valid email'),
+    password: z
+        .string()
+        .min(1, 'Password is required')
+        .min(8, 'Password must be at least 8 characters'),
+});
 
-    const styles = useStyleSheet<any>(themedStyles);
+type SignInSchema = z.infer<typeof signInSchema>;
+
+export default function SignInScreen(): React.ReactElement {
+    const [passwordVisible, setPasswordVisible] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
+
     const { signIn, error, isAuthenticated } = useAuth();
+    const theme = useTheme();
+    const insets = useSafeAreaInsets();
 
-    const togglePasswordVisibility = (): void => {
-        setPasswordVisible(!passwordVisible);
-    };
-
-    const handleSignIn = async () => {
-        if (!email || !password) {
-            toast.error('Please enter both email and password');
-            return;
-        }
-
-        setIsLoading(true);
-        try {
-            await signIn(email, password);
-        } catch (error) {
-
-        }
-        setIsLoading(false);
-    };
+    const { control, handleSubmit } = useForm<SignInSchema>({
+        resolver: zodResolver(signInSchema),
+        defaultValues: {
+            email: '',
+            password: '',
+        },
+    });
 
     useEffect(() => {
-        error && toast.error(error);
+        if (error) toast.error(error);
     }, [error]);
 
     useEffect(() => {
-        isAuthenticated && router.replace('/');
+        if (isAuthenticated) router.replace('/');
     }, [isAuthenticated]);
+
+    const onSubmit = async (values: SignInSchema) => {
+        setIsLoading(true);
+        try {
+            await signIn(values.email, values.password);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
     return (
         <KeyboardAvoidingView
-            style={styles.container}
+            style={[styles.wrapper, { paddingTop: insets.top, backgroundColor: theme.colors.background }]}
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
-            <Layout style={styles.card}>
-                <Text category='h3' style={styles.title}>Welcome Back</Text>
-                <Text appearance='hint' category='s1' style={styles.subtitle}>Sign in to your account</Text>
+            <View style={styles.container}>
+                <Text
+                    variant="headlineMedium"
+                    style={[styles.title, { color: theme.colors.onBackground }]}
+                >
+                    Welcome back
+                </Text>
+                <Text
+                    variant="bodyMedium"
+                    style={[styles.subtitle, { color: theme.colors.onSurfaceVariant }]}
+                >
+                    Sign in to continue
+                </Text>
 
                 <Input
+                    name="email"
+                    control={control}
+                    label="Email"
+                    placeholder="you@company.com"
+                    left={<PaperTextInput.Icon icon={() => <PersonIcon />} />}
+                    autoCapitalize="none"
+                    keyboardType="email-address"
+                    textContentType="emailAddress"
                     style={styles.input}
-                    placeholder='Email'
-                    accessoryLeft={PersonIcon}
-                    value={email}
-                    onChangeText={setEmail}
-                    autoCapitalize='none'
-                    keyboardType='email-address'
-                    textContentType='emailAddress'
                 />
 
                 <Input
-                    style={styles.input}
-                    placeholder='Password'
-                    accessoryLeft={PersonIcon}
-                    accessoryRight={(props) => passwordVisible ? <EyeOffIcon {...props} onPress={togglePasswordVisibility} /> : <EyeIcon onPress={togglePasswordVisibility} {...props} />}
-                    value={password}
+                    name="password"
+                    control={control}
+                    label="Password"
+                    placeholder="Enter password"
                     secureTextEntry={!passwordVisible}
-                    onChangeText={setPassword}
-                    textContentType='password'
-                    onSubmitEditing={handleSignIn}
+                    textContentType="password"
+                    style={styles.input}
+                    left={<PaperTextInput.Icon icon={() => <LockIcon />} />}
+                    right={
+                        <PaperTextInput.Icon
+                            icon={() => (passwordVisible ? <EyeOffIcon /> : <EyeIcon />)}
+                            forceTextInputFocus={false}
+                            onPress={() => setPasswordVisible((s) => !s)}
+                        />
+                    }
                 />
-
-                <TouchableOpacity onPress={() => router.push('/reset-password')}>
-                    <Text status='primary' style={styles.forgotPassword}>Forgot password?</Text>
-                </TouchableOpacity>
 
                 <Button
-                    style={styles.button}
-                    onPress={handleSignIn}
-                    size='large'
+                    mode="contained"
+                    onPress={handleSubmit(onSubmit)}
                     disabled={isLoading}
-                    accessoryLeft={isLoading ? LoadingIndicator : undefined}>
-                    {isLoading ? 'Signing In...' : 'Sign In'}
+                    style={styles.button}
+                    contentStyle={styles.buttonContent}
+                    labelStyle={{ fontWeight: '600', color: theme.colors.onPrimary }}
+                    icon={
+                        isLoading
+                            ? () => <ActivityIndicator size="small" color={theme.colors.onPrimary} />
+                            : undefined
+                    }
+                >
+                    {isLoading ? 'Signing in…' : 'Sign in'}
                 </Button>
-            </Layout>
+            </View>
         </KeyboardAvoidingView>
     );
-};
+}
 
-const LoadingIndicator = (props: any) => {
-    const styles = useStyleSheet(themedStyles);
-    return (
-        <View style={[props.style, styles.indicator]}>
-            <ActivityIndicator size='small' color='#FFFFFF' />
-        </View>
-    )
-};
-
-const themedStyles = StyleService.create({
+const styles = StyleSheet.create({
+    wrapper: {
+        flex: 1,
+    },
     container: {
         flex: 1,
         justifyContent: 'center',
-        backgroundColor: 'color-primary-100',
-    },
-    card: {
-        marginHorizontal: 24,
-        padding: 24,
-        borderRadius: 24,
-        shadowColor: 'color-basic-700',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.1,
-        shadowRadius: 16,
-        elevation: 5,
+        paddingHorizontal: 24,
     },
     title: {
         textAlign: 'center',
@@ -126,21 +154,13 @@ const themedStyles = StyleService.create({
     },
     input: {
         marginBottom: 16,
-        borderRadius: 12,
+        backgroundColor: 'transparent',
     },
     button: {
         marginTop: 8,
-        borderRadius: 12,
-        backgroundColor: 'color-primary-500',
-        borderWidth: 0,
+        borderRadius: 8,
     },
-    forgotPassword: {
-        textAlign: 'right',
-        marginBottom: 24,
-        fontWeight: '500',
-    },
-    indicator: {
-        justifyContent: 'center',
-        alignItems: 'center',
+    buttonContent: {
+        paddingVertical: 10,
     },
 });

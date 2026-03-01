@@ -1,7 +1,6 @@
-import { Text } from 'react-native';
 import { Redirect, Stack } from 'expo-router';
+import { Text } from 'react-native';
 
-import { useSession } from '@/context';
 import { useAuth } from '@/hooks/use-auth';
 
 export default function AppLayout() {

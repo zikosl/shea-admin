@@ -1,33 +1,51 @@
-import React from 'react';
-import { TopNavigation, TopNavigationAction, Icon, Text, useTheme } from '@ui-kitten/components';
+import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
+import { router } from 'expo-router';
+import React from 'react';
+import { Appbar, Text, useTheme } from 'react-native-paper';
 
-const BackIcon = (props: any) => (
-    <Icon {...props} name='arrow-back' />
-);
+type HeaderProps = {
+    title: string;
+    isBack?: boolean;
+    onPress?: () => void;
+    children?: React.ReactNode;
+};
 
-export const Header = ({ title, isBack = true, onPress }: { title: string, isBack?: boolean, onPress?: () => void }) => {
-    const navigation = useNavigation();
+export const Header = ({ title, isBack = false, onPress, children }: HeaderProps) => {
+    const navigation = useNavigation<any>();
     const theme = useTheme();
 
-    const renderBackAction = () => (
-        <TopNavigationAction
-            icon={BackIcon}
-            onPress={() => onPress ? onPress() : navigation.goBack()}
-        />
-    );
-
     return (
-        <TopNavigation
-            title={() => <Text category='h6'>{title}</Text>}
-            alignment='center'
-            accessoryLeft={isBack ? renderBackAction : undefined}
+        <Appbar.Header
             style={{
-                backgroundColor: theme['background-basic-color-1'],
-                borderBottomWidth: 1,
-                borderBottomColor: theme['border-basic-color-4'],
-                paddingHorizontal: 8,
+                backgroundColor: theme.colors.primary,
+                // borderBottomWidth: 1,
+                //     borderBottomColor: theme.colors.outlineVariant,
             }}
-        />
+        >
+            {isBack ? (
+                <Appbar.Action
+                    icon={({ size, color }) => (
+                        <Ionicons name="arrow-back" size={size} color={theme.colors.defaultColor} />
+                    )}
+                    onPress={() => { if (onPress) onPress(); else router.back() }}
+                />
+            ) : (
+                <Appbar.Action
+                    icon={({ size, color }) => (
+                        <Ionicons name="menu-outline" size={size} color={theme.colors.defaultColor} />
+                    )}
+                    onPress={() => navigation.openDrawer()}
+                />
+            )}
+
+            <Appbar.Content
+                title={<Text variant="titleMedium" style={{ color: theme.colors.defaultColor }}>{title}</Text>}
+                style={{ alignItems: 'center' }}
+            />
+            {
+                children
+            }
+        </Appbar.Header>
     );
 };

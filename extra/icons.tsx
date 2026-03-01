@@ -1,176 +1,116 @@
+import { Feather, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import React from 'react';
-import { ImageProps, ImageStyle, StyleSheet, View } from 'react-native';
-import { Icon, IconElement, Spinner } from '@ui-kitten/components';
+import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 
-export const EyeIcon = (style: any) => (
-    <Icon {...style} name='eye' />
+export const EyeIcon = (props: any) => (
+    <MaterialCommunityIcons name="eye" size={24} {...props} />
 );
 
-export const EyeOffIcon = (style: any) => (
-    <Icon {...style} name='eye-off' />
+export const EyeOffIcon = (props: any) => (
+    <MaterialCommunityIcons name="eye-off" size={24} {...props} />
 );
 
-export const PersonIcon = (style: any) => (
-    <Icon {...style} name='person' />
+export const LockIcon = (props: any) => (
+    <Ionicons name="lock-closed-outline" size={24} {...props} />
+);
+
+
+export const PersonIcon = (props: any) => (
+    <Ionicons name="person-outline" size={24} {...props} />
 );
 
 export const ForwardIcon = (props: any) => (
-    <Icon
-        {...props}
-        name='arrow-ios-forward'
-    />
+    <Ionicons name="chevron-forward" size={24} {...props} />
 );
 
 export const SettingIcon = (props: any) => (
-    <Icon
-        {...props}
-        name='settings-outline'
-    />
+    <Ionicons name="settings-outline" size={24} {...props} />
 );
 
-
 export const AnalyticIcon = (props: any) => (
-    <Icon
-        {...props}
-        name='trending-up-outline'
-    />
+    <Feather name="trending-up" size={24} {...props} />
 );
 
 export const PrivacyIcon = (props: any) => (
-    <Icon
-        {...props}
-        name='shield-outline'
-    />
+    <Ionicons name="shield-outline" size={24} {...props} />
 );
 
 export const AboutUsIcon = (props: any) => (
-    <Icon
-        {...props}
-        name='smiling-face-outline'
-    />
+    <Ionicons name="happy-outline" size={24} {...props} />
 );
 
 export const HelpIcon = (props: any) => (
-    <Icon
-        {...props}
-        name='question-mark-circle-outline'
-    />
+    <Ionicons name="help-circle-outline" size={24} {...props} />
 );
 
 export const PhoneIcon = (props: any) => (
-    <Icon
-        {...props}
-        name='phone-outline'
-    />
+    <Ionicons name="call-outline" size={24} {...props} />
 );
 
 export const EmailIcon = (props: any) => (
-    <Icon
-        {...props}
-        name='email-outline'
-    />
+    <Ionicons name="mail-outline" size={24} {...props} />
 );
 
 export const ChatIcon = (props: any) => (
-    <Icon
-        {...props}
-        name='message-circle-outline'
-    />
+    <Ionicons name="chatbubble-ellipses-outline" size={24} {...props} />
 );
 
 export const AwardIcon = (props: any) => (
-    <Icon
-        {...props}
-        name='award-outline'
-    />
-);
-export const GlobeIcon = (props: any) => (
-    <Icon
-        {...props}
-        name='globe-2-outline'
-    />
-);
-export const HeartIcon = (props: any) => (
-    <Icon
-        {...props}
-        name='heart-outline'
-    />
-);
-export const TeamIcon = (props: any) => (
-    <Icon
-        {...props}
-        name='people-outline'
-    />
+    <Ionicons name="ribbon-outline" size={24} {...props} />
 );
 
+export const GlobeIcon = (props: any) => (
+    <Ionicons name="globe-outline" size={24} {...props} />
+);
+
+export const HeartIcon = (props: any) => (
+    <Ionicons name="heart-outline" size={24} {...props} />
+);
+
+export const TeamIcon = (props: any) => (
+    <Ionicons name="people-outline" size={24} {...props} />
+);
 
 export const SignOutIcon = (props: any) => (
-    <Icon
-        {...props}
-        name='power-outline'
-    />
+    <Ionicons name="power-outline" size={24} {...props} />
 );
 
 export const PlusIcon = (props: any) => (
-    <Icon
-        {...props}
-        name='plus-outline'
-    />
+    <Ionicons name="add-outline" size={24} {...props} />
 );
 
 export const EditIcon = (props: any) => (
-    <Icon
-        {...props}
-        name="edit-outline"
-    />
+    <Ionicons name="pencil-outline" size={24} {...props} />
 );
 
 export const UploadIcon = (props: any) => (
-    <Icon
-        {...props}
-        name='cloud-upload-outline'
-    />
+    <Ionicons name="cloud-upload-outline" size={24} {...props} />
 );
 
-
 export const SearchIcon = (props: any) => (
-    <Icon
-        {...props}
-        name='search-outline'
-    />
+    <Ionicons name="search-outline" size={24} {...props} />
 );
 
 export const RightArrowIcon = (props: any) => (
-    <Icon
-        {...props}
-        name='chevron-right-outline'
-    />
+    <Ionicons name="chevron-forward-outline" size={24} {...props} />
 );
 
 export const MapPinIcon = (props: any) => (
-    <Icon
-        {...props}
-        name='map-outline'
-    />
+    <Ionicons name="location-outline" size={24} {...props} />
 );
 
 export const PinIcon = (props: any) => (
-    <Icon
-        {...props}
-        name="pin-outline"
-    />
+    <Ionicons name="pin-outline" size={24} {...props} />
 );
 
-
-export const LoadingIndicator = (props: any): React.ReactElement => (
+export const LoadingIndicator = (props: any) => (
     <View style={[props.style, styles.indicator]}>
-        <Spinner size='small' />
+        <ActivityIndicator size="small" />
     </View>
 );
 
-
 const styles = StyleSheet.create({
-
     indicator: {
         justifyContent: 'center',
         alignItems: 'center',

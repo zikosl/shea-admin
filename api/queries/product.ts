@@ -1,13 +1,19 @@
-import { gql } from "graphql-request"
+import { gql } from "graphql-request";
 
 export const FIND_ONE_PRODUCT = gql`
-  query findOneProduct($id: Int!) {
-    findOneProduct(id: $id) {
+  query findOneProductTemplate($id: Int!) {
+    findOneProductTemplate(id: $id) {
       id
       name
-      image
-      price
-      available
+      description
+      images{
+        id
+        url
+      }
+      variants {
+        name
+        image
+      }
       product_type_id
       brand_id
     }
@@ -15,18 +21,20 @@ export const FIND_ONE_PRODUCT = gql`
 `;
 
 export const FIND_MANY_PRODUCTS = gql`
-  query findManyProducts($search: String, $page: Int!, $limit: Int!, $isFull: Boolean) {
-    findManyProducts(search: $search, page: $page, limit: $limit, isFull: $isFull) {
-      products {
+  query findManyProductTemplates($brand_id: Int, $isFull: Boolean, $limit: Int!, $page: Int!, $product_type_id: Int, $search: String) {
+    findManyProductTemplates(brand_id: $brand_id, isFull: $isFull, limit:  $limit, page:  $page, product_type_id: $product_type_id, search: $search) {
+      productTemplates {
         id
         name
-        image
-        price
-        available
+        description
+        images{
+          id
+          url
+        }
         product_type_id
         brand_id
       }
-      totalProducts
+      totalProductTemplates
     }
   }
 `;

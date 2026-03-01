@@ -1,9 +1,8 @@
 // hooks/use-auth.ts
 
-import { AuthStatus } from "@/enum";
 import { authStore } from "@/controller/auth";
+import { AuthStatus } from "@/enum";
 import { useSelector } from '@legendapp/state/react';
-import signIn from "@/app/sign-in";
 
 export const useAuth = () => {
     const state = useSelector(() => ({
@@ -19,7 +18,6 @@ export const useAuth = () => {
         profile: authStore.getProfile(),
         // Authentication Operations
         signIn: authStore.signIn.bind(authStore),
-        updateProfile: authStore.updateProfile.bind(authStore),
         logout: authStore.logout.bind(authStore),
 
         // Status Checks

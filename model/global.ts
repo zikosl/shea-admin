@@ -1,4 +1,4 @@
-import { LOGOUT, REFRESH_TOKEN } from '@/api/mutations/auth';
+import { REFRESH_TOKEN } from '@/api/mutations/auth';
 import { client } from '@/client';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { GraphQLClient } from 'graphql-request';
@@ -10,36 +10,10 @@ export class GlobalService {
         this.graphqlClient = client;
     }
 
-    private async updateToken(): Promise<boolean> {
-        let value = await AsyncStorage.getItem("auth-user")
-        if (value) {
-            let auth = JSON.parse(value) as AuthPayload;
-            try {
-                const user = await this.refreshToken(auth.refreshToken);
-                if (user) {
-                    await AsyncStorage.setItem("auth-user", JSON.stringify(user))
-                }
-
-            }
-            catch (error) {
-                this.logout()
-                return false
-            }
-
-        }
-        else {
-            this.logout()
-            return false
-        }
-        return true
-    }
 
     protected async logout(): Promise<boolean> {
-        const mutation = LOGOUT;
-
-        const data = await this.executeGraphQL<{ logout: boolean }>(mutation);
         await AsyncStorage.removeItem("auth-user")
-        return data.logout;
+        return true
     }
 
     // Generic GraphQL Executor
@@ -56,11 +30,9 @@ export class GlobalService {
             const response = await this.graphqlClient.request(query, variables, auth);
             return response as T;
         } catch (error: any) {
-            if (error.response.status === 401) {
-                let allowed = await this.updateToken();
-                if (allowed) {
-                    return this.executeGraphQL<T>(query, variables)
-                }
+            console.log(error)
+            if (error.response.status == 401) {
+                this.logout();
             }
             switch (error.response.status) {
                 case 404: error.message = "Please dont forget to fill all required fields"

@@ -1,38 +1,37 @@
 import React from 'react';
 import { Control, FieldValues, useController } from 'react-hook-form';
-import { View } from 'react-native';
-import { Select as CustomSelect, IndexPath, SelectItem, SelectProps } from '@ui-kitten/components';
+import { HelperText } from 'react-native-paper';
+import { Dropdown } from 'react-native-paper-dropdown';
 
-interface SelectTextProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
+interface SelectProps {
     name: string;
-    control: Control<FieldValues, any, FieldValues>
+    control: Control<FieldValues, any, FieldValues>;
+    label: string;
+    data: { id: string | number; name: string }[];
 }
 
-const Select: React.FC<SelectTextProps & SelectProps & { data: any[] }> = ({ name, data, control, ...props }) => {
+const Select: React.FC<SelectProps> = ({ name, control, label, data }) => {
     const { field, fieldState: { error } } = useController({
         name,
         defaultValue: "",
-        control
-    })
-
-    const [selectedIndex, setSelectedIndex] = React.useState<IndexPath | IndexPath[]>();
+        control,
+    });
     return (
-        <CustomSelect
-            value={data[selectedIndex?.row]?.name ?? data.find(v => v.id == field.value)?.name}
-            selectedIndex={selectedIndex}
-            placeholder={`Select a ${props.label}`}
-            onSelect={index => {
-                field.onChange(data[index.row].id);
-                setSelectedIndex(index)
-            }}
-            status={error ? 'danger' : 'basic'}
-            caption={error?.message}
-            {...props}
-        >
-            {
-                data.map((v, i) => <SelectItem key={i} title={v.name} />)
-            }
-        </CustomSelect>
+        <>
+            <Dropdown
+                label={label}
+                mode="outlined"
+                value={field.value}
+                hideMenuHeader={true}
+                onSelect={field.onChange}
+                options={data.map(v => ({ label: v.name, value: v.id.toString() })) ?? []}
+            />
+            {error && (
+                <HelperText type="error" visible={!!error}>
+                    {error.message}
+                </HelperText>
+            )}
+        </>
     );
 };
 

@@ -1,20 +1,25 @@
+import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, ViewStyle } from 'react-native';
-import { Button, Icon } from '@ui-kitten/components';
+import { FAB as PaperFAB, useTheme } from 'react-native-paper';
 
 type FABProps = {
     onPress: () => void;
     style?: ViewStyle;
-    iconName?: string;
+    iconName?: keyof typeof Ionicons.glyphMap;
 };
 
-const FAB: React.FC<FABProps> = ({ onPress, style, iconName = 'plus-outline' }) => {
+const FAB: React.FC<FABProps> = ({ onPress, style, iconName = 'add' }) => {
+    const theme = useTheme()
     return (
-        <Button
-            style={[styles.fab, style]}
-            status="primary"
-            accessoryLeft={<Icon name={iconName} />}
+        <PaperFAB
+            style={[styles.fab, style, { backgroundColor: theme.colors.background }]}
+            color={theme.colors.onPrimaryContainer}
+            icon={({ size, color }) => (
+                <Ionicons name={iconName} size={size} color={color} />
+            )}
             onPress={onPress}
+            mode="elevated" // gives it shadow on Android
         />
     );
 };
@@ -24,16 +29,6 @@ const styles = StyleSheet.create({
         position: 'absolute',
         bottom: 24,
         right: 24,
-        borderRadius: 28,
-        width: 56,
-        height: 56,
-        justifyContent: 'center',
-        alignItems: 'center',
-        elevation: 6, // Android shadow
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 }, // iOS shadow
-        shadowOpacity: 0.3,
-        shadowRadius: 4,
     },
 });
 

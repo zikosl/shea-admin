@@ -98,25 +98,8 @@ class AuthStore {
         }
     }
 
-    async updateProfile(profile: Partial<Profile>) {
-        try {
-
-            this.setStatus(AuthStatus.REFRESHING);
-            this.clearError();
-
-            const client = await authService.updateProfile(profile);
-
-            // this.state$.user.set(client);
-
-            this.updateUser(client);
-
-        } catch (error) {
-            this.handleError(error, 'Profile Creation Faild');
-        }
-    }
 
     // State Management
-
     updateUser(newData: Partial<AuthPayload>) {
         const currentUser = this.state$.user.get() || {} as AuthPayload;
 
@@ -127,9 +110,9 @@ class AuthStore {
             user: {
                 ...currentUser.user,
                 ...newData.user,
-                partner: {
-                    ...currentUser.user?.partner,
-                    ...newData.user?.partner
+                admin: {
+                    ...currentUser.user?.admin,
+                    ...newData.user?.admin
                 }
             }
         };
@@ -163,18 +146,17 @@ class AuthStore {
     }
 
 
-    getProfile(): Profile | null {
+    getProfile(): Profile & { avatar: string } | null {
         let user = this.state$.user.get();
         return user && user.user ? {
-            companyName: user.user.partner.companyName,
-            avatar: user.user.partner.avatar,
-            online: user.user.partner.online,
+            firstname: user.user.admin.firstname,
+            lastname: user.user.admin.lastname,
+            fullname: user.user.admin.firstname + " " + user.user.admin.lastname,
+            id: user.user.id,
             email: user.user.email,
-            id: user.user.partner.id,
-            userId: user.user.id,
-            latitude: user.user.partner.latitude,
-            longitude: user.user.partner.longitude,
-            address: user.user.partner.address,
+            city: user.user.admin.city,
+            birthday: user.user.admin.birthday,
+            avatar: user.user.admin.firstname[0] + user.user.admin.lastname[0]
         } : null
     }
 
@@ -188,19 +170,6 @@ class AuthStore {
         };
     }
 
-    // async refreshTokens() {
-    //     const token = this.state$.user.refreshToken.get()
-    //     if (token)
-    //         try {
-    //             this.setStatus(AuthStatus.REFRESHING);
-    //             const user = await authService.refreshToken(token);
-    //             this.updateUser(user);
-    //             return user;
-    //         } catch (error) {
-    //             this.handleError(error, 'Token refresh failed');
-    //             throw error;
-    //         }
-    // }
 
     getAccessToken(): string | undefined {
         return this.state$.user.accessToken.get();

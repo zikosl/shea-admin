@@ -1,12 +1,12 @@
 import { ProductModel } from "@/model/product";
 import { observable } from "@legendapp/state";
-import { productTypeController } from "./product-type";
 
 // Define your state shape
 interface AppState {
-    products: Product[];
-    currentProduct: Product | null;
+    products: ProductTemplate[];
+    currentProduct: ProductTemplate | null;
     loading: boolean;
+    hasMore: boolean;
     error: string | null;
 }
 
@@ -16,11 +16,13 @@ class ProductController {
         products: [],
         currentProduct: null,
         loading: false,
-        error: null
+        error: null,
+        hasMore: true,
     });
 
     // Expose observables
     public products = this.state.products;
+    public hasMore = this.state.hasMore;
     public currentProduct = this.state.currentProduct;
     public loading = this.state.loading;
     public error = this.state.error;
@@ -32,7 +34,15 @@ class ProductController {
 
         try {
             const products = await this.model.list(search, page, limit);
-            this.state.products.set(products.products);
+            let values = []
+            if (page == 1) {
+                values = products.productTemplates;
+            }
+            else {
+                values = [...this.state.products.get(), ...products.productTemplates]
+            }
+            this.state.products.set(values)
+            this.state.hasMore.set(values.length < products.totalProductTemplates)
         } catch (err: any) {
             this.state.error.set(err.message);
         } finally {
@@ -48,12 +58,15 @@ class ProductController {
 
         try {
             const products = await this.model.listById(id, { search, page, limit });
+            let values = []
             if (page == 1) {
-                this.state.products.set(products.products);
+                values = products.productTemplates;
             }
             else {
-                this.state.products.set([...this.state.products.get(), ...products.products]);
+                values = [...this.state.products.get(), ...products.productTemplates];
             }
+            this.state.products.set(values)
+            this.state.hasMore.set(values.length < products.totalProductTemplates)
         } catch (err: any) {
             this.state.error.set(err.message);
         } finally {
@@ -65,18 +78,18 @@ class ProductController {
         this.state.loading.set(true);
         this.state.error.set(null);
         this.state.currentProduct.set(null);
-
         try {
             const product = await this.model.get(id);
             this.state.currentProduct.set(product);
         } catch (err: any) {
+            console.log(err)
             this.state.error.set(err.message);
         } finally {
             this.state.loading.set(false);
         }
     }
 
-    async post(product: Product) {
+    async post(product: ProductTemplate) {
         this.state.loading.set(true);
         this.state.error.set(null);
 
@@ -90,7 +103,7 @@ class ProductController {
             this.state.loading.set(false);
         }
     }
-    async put(product: Partial<Product>, id: number) {
+    async put(product: Partial<ProductTemplate>, id: number) {
         this.state.loading.set(true);
         this.state.error.set(null);
 
@@ -98,8 +111,40 @@ class ProductController {
             let res = await this.model.put(product, id);
             // Refresh the list after creation
             this.state.products.set(
-                this.state.products.get().map(p => p.id === res.id ? res : p)
+                this.state.products.get().map(p => p.id === res.id ? { ...p, name: res.name, description: res.description } : p)
             );
+            const current = this.state.currentProduct.get();
+            if (current && current.id) {
+                this.state.currentProduct.set({
+                    ...current,
+                    name: res.name,
+                    description: res.description
+                });
+            }
+        } catch (err: any) {
+            this.state.error.set(err.message);
+        } finally {
+            this.state.loading.set(false);
+        }
+    }
+
+    async putImages(images: string[], id: number) {
+        this.state.loading.set(true);
+        this.state.error.set(null);
+
+        try {
+            let res = await this.model.putImages(images, id);
+            // Refresh the list after creation
+            this.state.products.set(
+                this.state.products.get().map(p => p.id === id.toString() ? { ...p, image: res } : p)
+            );
+            const current = this.state.currentProduct.get();
+            if (current && current.id) {
+                this.state.currentProduct.set({
+                    ...current,
+                    images: res
+                });
+            }
         } catch (err: any) {
             this.state.error.set(err.message);
         } finally {
@@ -124,7 +169,20 @@ class ProductController {
         }
     }
 
+    get observableState() {
+        return {
+            products: this.state.products,
+            currentProduct: this.state.currentProduct,
+            loading: this.state.loading,
+            error: this.state.error,
+            hasMore: this.state.hasMore,
+        };
+    }
     // Add similar methods for update and delete
+
+    setCurrentProduct(product: ProductTemplate) {
+        this.state.currentProduct.set(product);
+    }
 }
 
 export const productController = new ProductController();

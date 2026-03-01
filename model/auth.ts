@@ -1,17 +1,12 @@
-import { LOGOUT, SIGN_IN, UPDATE_PROFILE } from '@/api/mutations/auth';
+import { LOGOUT, SIGN_IN } from '@/api/mutations/auth';
 import { GlobalService } from './global';
 
 class AuthService extends GlobalService {
 
 
     //UPDATE profile
-    async updateProfile(profile: Partial<Profile>): Promise<AuthPayload> {
-        const mutation = UPDATE_PROFILE;
-        const data = await this.executeGraphQL<{ updatePartnerProfile: AuthPayload }>(
-            mutation,
-            profile
-        );
-        return data.updatePartnerProfile;
+    async updateProfile(profile: Partial<Profile>) {
+        // 
     }
 
     // SignIn
