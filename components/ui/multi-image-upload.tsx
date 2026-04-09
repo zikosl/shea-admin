@@ -50,7 +50,20 @@ export default function MultiImageUpload({ name, control }: MultiImageUploadProp
         if (uploadedFiles.length > 0) {
             onChange([...(value || []), ...uploadedFiles.map((f) => f.url)]);
         }
-    }, [uploadedFiles]);
+    }, [onChange, uploadedFiles, value]);
+
+    useEffect(() => {
+        if (!Array.isArray(value)) return;
+        setLocalImages(value);
+    }, [value]);
+
+    useEffect(() => {
+        if (previewIndex === null) return;
+
+        try {
+            flatListRef.current?.scrollToIndex({ index: previewIndex, animated: false });
+        } catch { }
+    }, [previewIndex]);
 
     const pickImages = async () => {
         if (localImages.length >= maxItems) {
@@ -87,8 +100,9 @@ export default function MultiImageUpload({ name, control }: MultiImageUploadProp
     };
 
     const removeImage = (uri: string) => {
-        setLocalImages((prev) => prev.filter((img) => img !== uri));
-        onChange(value.filter((url: string) => url !== uri));
+        const nextImages = localImages.filter((img) => img !== uri);
+        setLocalImages(nextImages);
+        onChange(nextImages);
     };
 
     return (
@@ -160,7 +174,6 @@ export default function MultiImageUpload({ name, control }: MultiImageUploadProp
                         horizontal
                         pagingEnabled
                         showsHorizontalScrollIndicator={false}
-                        initialScrollIndex={previewIndex ?? 0}
                         getItemLayout={(_, index) => ({
                             length: width,
                             offset: width * index,

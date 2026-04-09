@@ -1,11 +1,10 @@
 import { FlashList } from '@shopify/flash-list';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { RefreshControl } from 'react-native-gesture-handler';
 import { ActivityIndicator, Text, useTheme } from 'react-native-paper';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // @ts-ignore
 import image from '@/assets/images/empty.png';
@@ -17,34 +16,33 @@ import { useProductType } from '@/hooks/use-product-type';
 import Card from './_components/card';
 
 export default function Product() {
-    const insets = useSafeAreaInsets();
     const theme = useTheme();
     const router = useRouter();
     const { products, loading, hasMore, listProductsById } = useProduct()
     const { currentProductType } = useProductType()
 
-    const [value, setValue] = useState('');
     const [page, setPage] = useState(1);
     const [isLoadingMore, setIsLoadingMore] = useState(false);
+    const productTypeId = currentProductType?.id ? Number(currentProductType.id) : null;
 
     const PAGE_SIZE = 20; // Adjust this based on your API
 
-    const loadProducts = async (newPage: number, searchValue = value) => {
+    const loadProducts = useCallback(async (newPage: number, searchValue = '') => {
+        if (!productTypeId) return;
+
         if (newPage === 1) {
-            // Initial load or refresh
-            await listProductsById(parseInt(currentProductType?.id ?? ''), {
+            await listProductsById(productTypeId, {
                 page: newPage,
                 limit: PAGE_SIZE,
                 search: searchValue,
             });
             setPage(newPage);
         } else {
-            // Load more
             if (!hasMore || isLoadingMore) return;
             setIsLoadingMore(true);
             try {
-                const newProducts = await listProductsById(
-                    parseInt(currentProductType?.id ?? ''),
+                await listProductsById(
+                    productTypeId,
                     { page: newPage, limit: PAGE_SIZE, search: searchValue }
                 );
                 setPage(newPage);
@@ -52,7 +50,7 @@ export default function Product() {
                 setIsLoadingMore(false);
             }
         }
-    };
+    }, [hasMore, isLoadingMore, listProductsById, productTypeId]);
 
     const onRefresh = async () => {
         await loadProducts(1);
@@ -64,14 +62,10 @@ export default function Product() {
         }
     };
 
-    const handleSearch = (nextValue: string) => {
-        setValue(nextValue);
-        loadProducts(1, nextValue); // reset pagination when searching
-    };
-
     useEffect(() => {
+        if (!productTypeId) return;
         loadProducts(1);
-    }, [currentProductType?.id]);
+    }, [loadProducts, productTypeId]);
 
     return (
         <View
@@ -114,7 +108,7 @@ export default function Product() {
                 ) : (
                     <FlashList
                         data={products}
-                        keyExtractor={(_, idx) => idx.toString()}
+                        keyExtractor={(item) => item.id.toString()}
                         renderItem={({ item }) => <Card isAdmin item={item} />}
                         refreshControl={
                             <RefreshControl refreshing={loading} onRefresh={onRefresh} />

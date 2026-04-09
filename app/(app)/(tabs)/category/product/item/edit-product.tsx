@@ -3,7 +3,7 @@ import Input from '@/components/ui/input';
 import TextArea from '@/components/ui/text-area';
 import { useProduct } from '@/hooks/use-product';
 import { useRouter } from 'expo-router'; // or useNavigation from @react-navigation/native
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, useTheme } from 'react-native-paper';
@@ -19,24 +19,34 @@ export default function EditProductScreen() {
     const router = useRouter(); // if you use expo-router
     // const navigation = useNavigation(); // if using react-navigation
 
-    if (!product) return null;
-
     const {
         control,
         handleSubmit,
+        reset,
         formState: { isSubmitting },
     } = useForm<EditProductForm>({
         defaultValues: {
-            name: product.name,
-            description: product.description,
+            name: product?.name ?? '',
+            description: product?.description ?? '',
         },
     });
 
+    useEffect(() => {
+        if (!product) return;
+        reset({
+            name: product.name,
+            description: product.description,
+        });
+    }, [product, reset]);
+
     const onSubmit = (data: EditProductForm) => {
+        if (!product) return;
         updateProduct(data, Number(product.id))
         router.back()
         // TODO: Save product to backend
     };
+
+    if (!product) return null;
 
     return (
         <>

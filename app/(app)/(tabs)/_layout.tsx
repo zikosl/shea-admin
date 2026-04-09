@@ -88,7 +88,7 @@ export default function DrawerLayout() {
     useEffect(() => {
         listBrands();
         listNiches();
-    }, []);
+    }, [listBrands, listNiches]);
 
     const theme = useTheme();
 

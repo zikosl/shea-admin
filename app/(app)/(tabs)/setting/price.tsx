@@ -47,12 +47,11 @@ export default function PricingSettingsScreen() {
 
   const [visible, setVisible] = useState(false)
 
-  const { addPricing, error, pricings } = useSetting()
+  const { addPricing, pricings } = useSetting()
   const {
     control,
     handleSubmit,
     reset,
-    register
   } = useForm<PricingForm>({
     resolver: zodResolver(pricingSchema),
   })
@@ -65,7 +64,7 @@ export default function PricingSettingsScreen() {
       })
       reset()
       toast.success("the price add successfully")
-    } catch (error) {
+    } catch {
       toast.error("something wrong")
     }
     setVisible(false)

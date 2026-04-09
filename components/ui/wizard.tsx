@@ -1,5 +1,5 @@
 // src/components/ui/Wizard.tsx
-import React, { createContext, useContext, useMemo, useState } from "react";
+import React, { createContext, useCallback, useContext, useMemo, useState } from "react";
 import {
     StyleSheet,
     View,
@@ -61,11 +61,9 @@ export const Wizard: React.FC<WizardProps> & {
         Math.min(Math.max(0, initialIndex), Math.max(0, total - 1))
     );
 
-    // Optional: measure width to draw lines proportionally (not required)
-    const [containerWidth, setContainerWidth] = useState<number | null>(null);
-    const onLayout = (e: LayoutChangeEvent) => setContainerWidth(e.nativeEvent.layout.width);
+    const onLayout = (_e: LayoutChangeEvent) => { };
 
-    const next = async () => {
+    const next = useCallback(async () => {
         const currentStep = steps[activeIndex];
         const validateFn = (currentStep.node.props as any).validate;
 
@@ -83,26 +81,26 @@ export const Wizard: React.FC<WizardProps> & {
             if (nextIndex !== prev) onStepChange?.(nextIndex);
             return nextIndex;
         });
-    };
+    }, [activeIndex, onStepChange, steps, total]);
 
-    const previous = () => {
+    const previous = useCallback(() => {
         setActiveIndex((prev) => {
             const prevIndex = Math.max(prev - 1, 0);
             if (prevIndex !== prev) onStepChange?.(prevIndex);
             return prevIndex;
         });
-    };
+    }, [onStepChange]);
 
-    const goTo = (index: number) => {
+    const goTo = useCallback((index: number) => {
         const i = Math.min(Math.max(0, index), total - 1);
         setActiveIndex(i);
         onStepChange?.(i);
-    };
+    }, [onStepChange, total]);
 
-    const reset = () => {
+    const reset = useCallback(() => {
         setActiveIndex(0);
         onStepChange?.(0);
-    };
+    }, [onStepChange]);
 
     const finish = () => {
         onFinish?.(total);
@@ -119,7 +117,7 @@ export const Wizard: React.FC<WizardProps> & {
             isLast: activeIndex === total - 1,
             reset,
         }),
-        [activeIndex, total]
+        [activeIndex, goTo, next, previous, reset, total]
     );
 
     const theme = useTheme();

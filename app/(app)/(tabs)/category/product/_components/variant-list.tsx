@@ -88,6 +88,8 @@ export const TagList: React.FC<TagListProps> = React.memo(
     }
 );
 
+TagList.displayName = "TagList";
+
 const styles = StyleSheet.create({
     card: {
         borderRadius: 12,

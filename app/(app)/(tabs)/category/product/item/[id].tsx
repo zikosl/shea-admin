@@ -10,28 +10,18 @@ import { useTheme } from 'react-native-paper';
 import { InfoCard } from '../../_components/info-card';
 import { SectionHeader } from '../../_components/section-header';
 
-
-const ProductDetailStatic: React.FC = ({ }) => {
+const ProductDetailStatic: React.FC = () => {
     const { currentProduct: product } = useProduct();
     const theme = useTheme()
     const onVariants = () => {
         router.push("../../variant")
-    }
-    const onEdit = () => {
-
-    }
-    const onEditImages = () => {
-
-    }
-    const onEditVariant = () => {
-
     }
     const onAddVariant = () => {
         router.push('../../variant/add')
     }
 
     if (!product)
-        return;
+        return null;
     return (
         <>
             <ScrollView style={[styles.container, { backgroundColor: theme.colors.background }]} contentContainerStyle={{ paddingBottom: 30 }} stickyHeaderIndices={[0]}>

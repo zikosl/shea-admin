@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import {
     Platform,
@@ -33,22 +33,29 @@ export default function Screen() {
 
     const { error, currentDriver, updateDriver, loading } = useDriver();
 
-    if (!currentDriver) return;
     const {
         control,
         handleSubmit,
         reset,
     } = useForm({
         resolver: zodResolver(schema), defaultValues: {
-            email: currentDriver.user.email,
-            firstname: currentDriver.firstname,
-            lastname: currentDriver.lastname,
+            email: currentDriver?.user.email ?? '',
+            firstname: currentDriver?.firstname ?? '',
+            lastname: currentDriver?.lastname ?? '',
         }
     });
 
-
+    useEffect(() => {
+        if (!currentDriver) return;
+        reset({
+            email: currentDriver.user.email,
+            firstname: currentDriver.firstname,
+            lastname: currentDriver.lastname,
+        });
+    }, [currentDriver, reset]);
 
     const onSubmit = async (data: any) => {
+        if (!currentDriver) return;
         await updateDriver(data, Number(currentDriver.id));
 
         if (error) {
@@ -59,6 +66,8 @@ export default function Screen() {
             toast.success('Driver updated successfully');
         }
     };
+
+    if (!currentDriver) return null;
 
     return (
         <View

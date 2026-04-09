@@ -64,7 +64,7 @@ export default function ScheduleSettingsScreen() {
             })
             toast.success('Schedule added')
             reset()
-        } catch (error) {
+        } catch {
             toast.error('Schedule not added')
         }
         setVisible(false)

@@ -47,10 +47,7 @@ export default function Screen() {
     const {
         control,
         handleSubmit,
-        getValues,
-        setValue,
         reset,
-        formState: { errors },
     } = useForm({ resolver: zodResolver(schema) });
 
     const [refreshing, setRefreshing] = useState(false);
@@ -59,7 +56,7 @@ export default function Screen() {
     const onRefresh = useCallback(() => {
         setRefreshing(true);
         listBrands().finally(() => setRefreshing(false));
-    }, []);
+    }, [listBrands]);
 
     const onSubmit = async (data: any) => {
         data.product_type_id = currentProductType?.id;

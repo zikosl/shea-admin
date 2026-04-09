@@ -1,6 +1,6 @@
 import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { RefreshControl } from 'react-native-gesture-handler';
 import { Appbar, Avatar, Badge, Button, List, useTheme } from 'react-native-paper';
@@ -20,7 +20,6 @@ export default function Category() {
     const router = useRouter();
 
     const { currentNiche } = useNiche()
-    if (!currentNiche) return;
     const { listCategories, categories, loading, deleteCategory, setCurrentCategory } = useCategory();
     const [edit, setEdit] = useState(false)
 
@@ -54,13 +53,16 @@ export default function Category() {
         router.push("./category/edit")
     }
 
+    const onRefresh = useCallback(async () => {
+        if (!currentNiche) return;
+        await listCategories(currentNiche.id);
+    }, [currentNiche, listCategories]);
+
     useEffect(() => {
         onRefresh();
-    }, []);
+    }, [onRefresh]);
 
-    const onRefresh = async () => {
-        listCategories(currentNiche.id);
-    };
+    if (!currentNiche) return null;
 
     return (
         <View
@@ -107,7 +109,7 @@ export default function Category() {
                                 return (
                                     <View style={{ flexDirection: "row", gap: "1" }}>
                                         {
-                                            item.productTypes.totalProductTypes == 0 && <Button textColor={theme.colors.error} onPress={() => showDialog(item.id, item.name)}>
+                                            item.productTypes.totalProductTypes === 0 && <Button textColor={theme.colors.error} onPress={() => showDialog(item.id, item.name)}>
                                                 Delete
                                             </Button>
                                         }

@@ -1,6 +1,6 @@
 import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { RefreshControl } from 'react-native-gesture-handler';
 import { Avatar, Button, List, useTheme } from 'react-native-paper';
@@ -49,13 +49,13 @@ export default function Brand() {
         router.push("./brand/edit")
     }
 
-    useEffect(() => {
-        listBrands();
-    }, []);
+    const onRefresh = useCallback(async () => {
+        await listBrands();
+    }, [listBrands]);
 
-    const onRefresh = async () => {
-        listBrands();
-    };
+    useEffect(() => {
+        onRefresh();
+    }, [onRefresh]);
 
     return (
         <View
@@ -89,7 +89,7 @@ export default function Brand() {
                             return (
                                 <View style={{ flexDirection: "row", gap: "1" }}>
                                     {
-                                        item.totalProducts == 0 && <Button textColor={theme.colors.error} onPress={() => showDialog(item.id, item.name)}>
+                                        item.totalProducts === 0 && <Button textColor={theme.colors.error} onPress={() => showDialog(item.id, item.name)}>
                                             Delete
                                         </Button>
                                     }

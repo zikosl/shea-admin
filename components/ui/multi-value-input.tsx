@@ -10,8 +10,6 @@ import {
     useTheme,
 } from "react-native-paper";
 
-type Option = string; // stored as plain strings in the field array
-
 interface MultiValueInputProps {
     name: string;
     control: Control<FieldValues, any, FieldValues>;

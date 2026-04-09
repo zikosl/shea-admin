@@ -33,7 +33,7 @@ export default function ImageUpload({ name, control }: ImageUploadProps) {
         if (uploadedFiles.length > 0) {
             onChange(uploadedFiles[0].url);
         }
-    }, [uploadedFiles]);
+    }, [onChange, uploadedFiles]);
 
     const pickImage = async () => {
         const result = await ImagePicker.launchImageLibraryAsync({

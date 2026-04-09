@@ -11,7 +11,7 @@ export default function SettingsHomeScreen() {
     useEffect(() => {
         listPricing()
         listSchedules()
-    }, [])
+    }, [listPricing, listSchedules])
     return (
         <Surface style={{ flex: 1 }}>
             <Header title="Setting" isBack={false} >

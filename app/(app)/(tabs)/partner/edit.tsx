@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import {
     Platform,
@@ -35,22 +35,30 @@ export default function Screen() {
 
     const { error, updatePartner, loading, currentPartner } = usePartner();
     const { niches } = useNiche();
-    if (!currentPartner) return;
     const {
         control,
         handleSubmit,
         reset,
     } = useForm({
         resolver: zodResolver(schema), defaultValues: {
-            email: currentPartner.user.email,
-            companyName: currentPartner.companyName,
-            niches: currentPartner.niches?.map(v => Number(v.niche_id))
+            email: currentPartner?.user.email ?? '',
+            companyName: currentPartner?.companyName ?? '',
+            niches: currentPartner?.niches?.map(v => Number(v.niche_id)) ?? [],
         }
     });
 
+    useEffect(() => {
+        if (!currentPartner) return;
+        reset({
+            email: currentPartner.user.email,
+            companyName: currentPartner.companyName,
+            niches: currentPartner.niches?.map(v => Number(v.niche_id)) ?? [],
+        });
+    }, [currentPartner, reset]);
 
     const options = niches.map(v => ({ label: v.name, value: v.id }))
     const onSubmit = async (data: any) => {
+        if (!currentPartner) return;
         await updatePartner(data, Number(currentPartner.id));
         if (error) {
             toast.error('Partner cannot be updated');
@@ -60,6 +68,8 @@ export default function Screen() {
             toast.success('Partner updated successfully');
         }
     };
+
+    if (!currentPartner) return null;
 
     return (
         <View

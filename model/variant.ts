@@ -16,8 +16,8 @@ export class VariantModel extends GlobalService {
                 data
             })
             return res.createVariant;
-        } catch (error) {
-            throw new Error("Cannot create a product");
+        } catch {
+            throw new Error("Cannot create variants");
         }
     }
     async get(id: number): Promise<Variant> {
@@ -26,7 +26,7 @@ export class VariantModel extends GlobalService {
                 id
             })
             return res.findOneVariant;
-        } catch (error) {
+        } catch {
             throw new Error("Variant Not found");
         }
     }
@@ -39,7 +39,7 @@ export class VariantModel extends GlobalService {
                 limit
             })
             return res.findManyVariants;
-        } catch (error) {
+        } catch {
             throw new Error("Variants Not found");
         }
     }
@@ -52,8 +52,7 @@ export class VariantModel extends GlobalService {
                 data: variant
             })
             return res.updateVariant
-        } catch (error) {
-
+        } catch {
             throw new Error("Cannot update a variant");
         }
     }

@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import {
     Platform,
@@ -31,9 +31,6 @@ export default function Screen() {
     const theme = useTheme();
     const { error, updateProductType, currentProductType, loading } = useProductType();
 
-    if (!currentProductType) return;
-
-
     const {
         control,
         handleSubmit,
@@ -41,14 +38,21 @@ export default function Screen() {
     } = useForm({
         resolver: zodResolver(schema),
         defaultValues: {
-            name: currentProductType.name,
-            name_ar: currentProductType.name_ar,
+            name: currentProductType?.name ?? '',
+            name_ar: currentProductType?.name_ar ?? '',
         }
     });
 
-
+    useEffect(() => {
+        if (!currentProductType) return;
+        reset({
+            name: currentProductType.name,
+            name_ar: currentProductType.name_ar,
+        });
+    }, [currentProductType, reset]);
 
     const onSubmit = async (data: any) => {
+        if (!currentProductType) return;
         await updateProductType(data, Number(currentProductType.id));
         if (error) {
             toast.error('Sub Category cannot be added');
@@ -58,6 +62,8 @@ export default function Screen() {
             toast.success('Sub Category added successfully');
         }
     };
+
+    if (!currentProductType) return null;
 
     return (
         <View

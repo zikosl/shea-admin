@@ -36,7 +36,7 @@ class VariantController {
         try {
             const variants = await this.model.list(productId, search, page, limit);
             let values = []
-            if (page == 1) {
+            if (page === 1) {
                 values = variants.variants;
             }
             else {
@@ -73,18 +73,20 @@ class VariantController {
         this.state.error.set(null);
 
         try {
-            let res = await this.model.post(productId, data);
-            // Refresh the list after creation
+            const res = await this.model.post(productId, data);
             const product = productController.currentProduct.get();
-            if (product)
-                productController.setCurrentProduct({ ...product, variants: [...product.variants, ...res] })
-            return res
+            if (product) {
+                productController.setCurrentProduct({
+                    ...product,
+                    variants: [...(product.variants ?? []), ...res],
+                });
+            }
+            return res;
         } catch (err: any) {
             this.state.error.set(err.message);
-            return err
+            throw err;
         } finally {
             this.state.loading.set(false);
-            return false
         }
     }
     async put(variant: Partial<VariantInput>, id: number) {

@@ -9,9 +9,10 @@ type FABProps = {
     iconName?: keyof typeof Ionicons.glyphMap;
     badge?: string | number;
     badgeStyle?: ViewStyle;
+    disabled?: boolean;
 };
 
-const FAB: React.FC<FABProps> = ({ onPress, style, iconName = 'add', badge, badgeStyle }) => {
+const FAB: React.FC<FABProps> = ({ onPress, style, iconName = 'add', badge, badgeStyle, disabled = false }) => {
     const theme = useTheme();
 
     return (
@@ -22,6 +23,7 @@ const FAB: React.FC<FABProps> = ({ onPress, style, iconName = 'add', badge, badg
                 mode="elevated"
                 style={[styles.fab, { backgroundColor: theme.colors.background }]}
                 color={theme.colors.onPrimaryContainer}
+                disabled={disabled}
             />
             {badge && (
                 <Badge style={[styles.badge, badgeStyle]} size={24}>

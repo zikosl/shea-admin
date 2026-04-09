@@ -29,10 +29,9 @@ export default function EditVariantImagesScreen() {
     const theme = useTheme();
     const router = useRouter();
     const { currentVariant, updateVariant } = useVariant();
-    if (!currentVariant) return null;
 
     const [localImages, setLocalImages] = useState<string[]>(
-        currentVariant.images.map((v) => v.url)
+        currentVariant?.images.map((v) => v.url) ?? []
     );
     const [uploadedImages, setUploadedImages] = useState<string[]>([]);
     const [previewIndex, setPreviewIndex] = useState<number | null>(null);
@@ -40,6 +39,13 @@ export default function EditVariantImagesScreen() {
 
     const maxItems = 10;
     const { uploadFiles, isUploading, uploadedFiles } = useUploadFile(FILE_UPLOAD);
+
+    useEffect(() => {
+        if (!currentVariant) return;
+
+        setLocalImages(currentVariant.images.map((image) => image.url));
+        setUploadedImages([]);
+    }, [currentVariant]);
 
     useEffect(() => {
         if (uploadedFiles.length > 0) {
@@ -99,11 +105,22 @@ export default function EditVariantImagesScreen() {
 
     const openPreviewAt = (index: number) => setPreviewIndex(index);
 
+    useEffect(() => {
+        if (previewIndex === null) return;
+
+        try {
+            flatListRef.current?.scrollToIndex({ index: previewIndex, animated: false });
+        } catch { }
+    }, [previewIndex]);
+
     const handleSave = () => {
+        if (!currentVariant) return;
         const finalImages = [...uploadedImages, ...localImages];
         updateVariant({ images: finalImages }, Number(currentVariant.id));
         router.back();
     };
+
+    if (!currentVariant) return null;
 
     return (
         <>
@@ -215,7 +232,6 @@ export default function EditVariantImagesScreen() {
                         horizontal
                         pagingEnabled
                         showsHorizontalScrollIndicator={false}
-                        initialScrollIndex={previewIndex ?? 0}
                         getItemLayout={(_, index) => ({
                             length: width,
                             offset: width * index,

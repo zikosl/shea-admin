@@ -36,16 +36,14 @@ export default function Screen() {
     const { error, createCategory, loading } = useCategory();
     const { currentNiche } = useNiche();
 
-    if (!currentNiche) return;
     const {
         control,
         handleSubmit,
         reset,
     } = useForm({ resolver: zodResolver(schema) });
 
-
-
     const onSubmit = async (data: any) => {
+        if (!currentNiche) return;
         await createCategory({ ...data, niche_id: currentNiche.id });
 
         if (error) {
@@ -56,6 +54,8 @@ export default function Screen() {
             toast.success('Category added successfully');
         }
     };
+
+    if (!currentNiche) return null;
 
     return (
         <View

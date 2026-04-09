@@ -1,6 +1,6 @@
 import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { RefreshControl } from 'react-native-gesture-handler';
 import { Appbar, Avatar, Badge, Button, List, useTheme } from 'react-native-paper';
@@ -51,13 +51,13 @@ export default function Niche() {
         router.push("./niche/edit")
     }
 
+    const onRefresh = useCallback(async () => {
+        await listNiches();
+    }, [listNiches]);
+
     useEffect(() => {
         onRefresh();
-    }, []);
-
-    const onRefresh = async () => {
-        listNiches();
-    };
+    }, [onRefresh]);
 
     return (
         <View
@@ -104,7 +104,7 @@ export default function Niche() {
                                 return (
                                     <View style={{ flexDirection: "row", gap: "1" }}>
                                         {
-                                            item.categories.totalCategories == 0 && <Button textColor={theme.colors.error} onPress={() => showDialog(item.id, item.name)}>
+                                            item.categories.totalCategories === 0 && <Button textColor={theme.colors.error} onPress={() => showDialog(item.id, item.name)}>
                                                 Delete
                                             </Button>
                                         }

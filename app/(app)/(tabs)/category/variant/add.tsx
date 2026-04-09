@@ -1,10 +1,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { Platform, ScrollView, StatusBar, View } from "react-native";
 import { Button, IconButton, useTheme } from "react-native-paper";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { z } from "zod";
 
 import ConfirmDialog from "@/components/ui/dialog";
 import FAB from "@/components/ui/fab";
@@ -12,58 +11,70 @@ import { FormHeader } from "@/components/ui/form-header";
 import MultiValueInput from "@/components/ui/multi-value-input";
 import { useProduct } from "@/hooks/use-product";
 import { useVariant } from "@/hooks/use-variant";
+import { showErrorToast } from "@/lib/handle-error";
 import { router } from "expo-router";
 import { toast } from "sonner-native";
+import {
+    createVariantFormSchema,
+    CreateVariantFormValues,
+    toVariantInputForm,
+} from "./_lib/form";
 
-// ✅ Schema
-const schema = z.object({
-    variants: z.array(
-        z.array(z.string().min(1, "At least one tag is required"))
-    ),
-});
+const DEFAULT_VARIANT_VALUES: CreateVariantFormValues = {
+    variants: [[]],
+};
 
-type FormValues = z.infer<typeof schema>;
-
-export default function ExampleScreen() {
+export default function AddVariantScreen() {
     const insets = useSafeAreaInsets();
     const theme = useTheme();
     const { createVariant, loading } = useVariant();
     const { currentProduct } = useProduct();
     const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
-
-    if (!currentProduct) return null;
+    const productId = useMemo(
+        () => (currentProduct?.id ? Number(currentProduct.id) : null),
+        [currentProduct?.id]
+    );
 
     const {
         control,
         handleSubmit,
         reset,
         formState: { errors },
-    } = useForm<FormValues>({
+    } = useForm<CreateVariantFormValues>({
         mode: "onChange",
-        resolver: zodResolver(schema),
-        defaultValues: {
-            variants: [[]], // ✅ must match schema
-        },
+        resolver: zodResolver(createVariantFormSchema),
+        defaultValues: DEFAULT_VARIANT_VALUES,
     });
 
-    // ✅ Field Array for dynamic variants
     const { fields, append, remove } = useFieldArray({
         control,
         name: "variants",
     });
 
-    // ✅ Submit handler
-    const onSubmit = async (data: FormValues) => {
-        const formattedData = data.variants.map((tags) => ({ tags }));
+    const handleAppendVariant = () => {
+        append([]);
+    };
+
+    const onSubmit = async (data: CreateVariantFormValues) => {
+        if (!productId) {
+            toast.error("No product selected");
+            return;
+        }
+
         try {
-            await createVariant(Number(currentProduct.id), formattedData);
-            reset();
+            await createVariant(productId, toVariantInputForm(data));
+            reset(DEFAULT_VARIANT_VALUES);
             router.back();
             toast.success("Variants added successfully");
         } catch (err) {
-            toast.error("Variants cannot be added");
+            showErrorToast(err);
         }
     };
+
+    if (!currentProduct || !productId) {
+        return null;
+    }
+
     return (
         <View
             style={{
@@ -73,7 +84,7 @@ export default function ExampleScreen() {
                     Platform.OS === "android"
                         ? StatusBar.currentHeight
                         : insets.top,
-                paddingBottom: insets.bottom
+                paddingBottom: insets.bottom,
             }}
         >
             <FormHeader title="Add Variant" />
@@ -88,12 +99,11 @@ export default function ExampleScreen() {
                     <View
                         key={field.id}
                         style={{
-                            // padding: 16,
                             marginVertical: 5,
                             borderRadius: 14,
                             display: "flex",
                             flexDirection: "row",
-                            gap: 1
+                            gap: 1,
                         }}
                     >
                         <View style={{ flex: 1 }}>
@@ -121,12 +131,15 @@ export default function ExampleScreen() {
                 mode="contained"
                 style={{ marginHorizontal: 16 }}
                 onPress={handleSubmit(onSubmit)}
+                loading={loading}
+                disabled={loading}
             >
                 Create Variants
             </Button>
             <FAB
-                onPress={() => append([[]])}
+                onPress={handleAppendVariant}
                 style={{ bottom: 90 }}
+                disabled={loading}
             />
             <ConfirmDialog
                 visible={deleteIndex !== null}

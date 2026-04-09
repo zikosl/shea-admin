@@ -34,17 +34,14 @@ export default function Screen() {
     const { error, createProductType, loading } = useProductType();
     const { currentCategory } = useCategory();
 
-    if (!currentCategory) return;
     const {
         control,
         handleSubmit,
         reset,
-        formState: { errors }
     } = useForm({ resolver: zodResolver(schema) });
 
-
-
     const onSubmit = async (data: any) => {
+        if (!currentCategory) return;
         await createProductType({ ...data, category_id: currentCategory.id });
 
         if (error) {
@@ -55,6 +52,8 @@ export default function Screen() {
             toast.success('Sub Category added successfully');
         }
     };
+
+    if (!currentCategory) return null;
 
     return (
         <View

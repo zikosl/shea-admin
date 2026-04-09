@@ -1,6 +1,6 @@
 import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { RefreshControl } from 'react-native-gesture-handler';
 import { Button, List, useTheme } from 'react-native-paper';
@@ -47,12 +47,13 @@ export default function Screen() {
         hideDialog();
     };
 
+    const onRefresh = useCallback(async () => {
+        await listPartners();
+    }, [listPartners]);
+
     useEffect(() => {
-        listPartners();
-    }, []);
-    const onRefresh = async () => {
-        listPartners();
-    };
+        onRefresh();
+    }, [onRefresh]);
 
     return (
         <View

@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import {
     Platform,
@@ -34,9 +34,6 @@ export default function Screen() {
     const theme = useTheme();
     const { error, updateNiche, currentNiche, loading } = useNiche();
 
-    if (!currentNiche) return;
-
-
     const {
         control,
         handleSubmit,
@@ -44,15 +41,23 @@ export default function Screen() {
     } = useForm({
         resolver: zodResolver(schema),
         defaultValues: {
-            name: currentNiche.name,
-            name_ar: currentNiche.name_ar,
-            image: IMAGE_URL + currentNiche.image,
+            name: currentNiche?.name ?? '',
+            name_ar: currentNiche?.name_ar ?? '',
+            image: currentNiche ? IMAGE_URL + currentNiche.image : '',
         }
     });
 
-
+    useEffect(() => {
+        if (!currentNiche) return;
+        reset({
+            name: currentNiche.name,
+            name_ar: currentNiche.name_ar,
+            image: IMAGE_URL + currentNiche.image,
+        });
+    }, [currentNiche, reset]);
 
     const onSubmit = async (data: any) => {
+        if (!currentNiche) return;
         data.image = data.image.replace(IMAGE_URL, "");
         await updateNiche(data, Number(currentNiche.id));
         if (error) {
@@ -63,6 +68,8 @@ export default function Screen() {
             toast.success('Niche added successfully');
         }
     };
+
+    if (!currentNiche) return null;
 
     return (
         <View

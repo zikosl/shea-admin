@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import {
     Platform,
@@ -34,9 +34,6 @@ export default function Screen() {
     const theme = useTheme();
     const { error, updateBrand, currentBrand, loading } = useBrand();
 
-    if (!currentBrand) return;
-
-
     const {
         control,
         handleSubmit,
@@ -44,15 +41,23 @@ export default function Screen() {
     } = useForm({
         resolver: zodResolver(schema),
         defaultValues: {
-            name: currentBrand.name,
-            name_ar: currentBrand.name_ar,
-            image: IMAGE_URL + currentBrand.image,
+            name: currentBrand?.name ?? '',
+            name_ar: currentBrand?.name_ar ?? '',
+            image: currentBrand ? IMAGE_URL + currentBrand.image : '',
         }
     });
 
-
+    useEffect(() => {
+        if (!currentBrand) return;
+        reset({
+            name: currentBrand.name,
+            name_ar: currentBrand.name_ar,
+            image: IMAGE_URL + currentBrand.image,
+        });
+    }, [currentBrand, reset]);
 
     const onSubmit = async (data: any) => {
+        if (!currentBrand) return;
         data.image = data.image.replace(IMAGE_URL, "");
         await updateBrand(data, Number(currentBrand.id));
         if (error) {
@@ -63,6 +68,8 @@ export default function Screen() {
             toast.success('Brand added successfully');
         }
     };
+
+    if (!currentBrand) return null;
 
     return (
         <View

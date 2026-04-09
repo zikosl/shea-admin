@@ -1,6 +1,6 @@
 import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { RefreshControl } from 'react-native-gesture-handler';
 import { Appbar, Badge, Button, List, useTheme } from 'react-native-paper';
@@ -20,7 +20,6 @@ export default function ProductType() {
 
     const { listProductTypes, productTypes, loading, deleteProductType, setCurrentProductType } = useProductType();
     const { currentCategory } = useCategory();
-    if (!currentCategory) return;
     const [edit, setEdit] = useState(false)
 
     const [dialogVisible, setDialogVisible] = useState(false);
@@ -53,13 +52,16 @@ export default function ProductType() {
         router.push("./product-type/edit")
     }
 
-    const onRefresh = async () => {
-        listProductTypes(Number(currentCategory.id));
-    };
+    const onRefresh = useCallback(async () => {
+        if (!currentCategory) return;
+        await listProductTypes(Number(currentCategory.id));
+    }, [currentCategory, listProductTypes]);
 
     useEffect(() => {
         onRefresh();
-    }, []);
+    }, [onRefresh]);
+
+    if (!currentCategory) return null;
 
 
     return (
@@ -100,7 +102,7 @@ export default function ProductType() {
                                 return (
                                     <View style={{ flexDirection: "row", gap: "1" }}>
                                         {
-                                            item.products.totalProductTemplates == 0 && <Button textColor={theme.colors.error} onPress={() => showDialog(item.id, item.name)}>
+                                            item.products.totalProductTemplates === 0 && <Button textColor={theme.colors.error} onPress={() => showDialog(item.id, item.name)}>
                                                 Delete
                                             </Button>
                                         }

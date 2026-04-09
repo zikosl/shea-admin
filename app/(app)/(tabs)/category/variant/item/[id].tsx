@@ -9,12 +9,11 @@ import { useTheme } from 'react-native-paper';
 import { InfoCard } from '../../_components/info-card';
 import { SectionHeader } from '../../_components/section-header';
 
-
-const VariantDetailStatic: React.FC = ({ }) => {
+const VariantDetailStatic: React.FC = () => {
     const { currentVariant: variant } = useVariant();
     const theme = useTheme()
     if (!variant)
-        return;
+        return null;
     return (
         <ScrollView style={[styles.container, { backgroundColor: theme.colors.background }]} contentContainerStyle={{ paddingBottom: 30 }} stickyHeaderIndices={[0]}>
             <Header title={variant.name} isBack={true} />

@@ -29,10 +29,9 @@ export default function EditProductImagesScreen() {
     const theme = useTheme();
     const router = useRouter();
     const { currentProduct, updateProductImages } = useProduct();
-    if (!currentProduct) return null;
 
     const [localImages, setLocalImages] = useState<string[]>(
-        currentProduct.images.map((v) => v.url)
+        currentProduct?.images.map((v) => v.url) ?? []
     );
     const [uploadedImages, setUploadedImages] = useState<string[]>([]);
     const [previewIndex, setPreviewIndex] = useState<number | null>(null);
@@ -41,6 +40,13 @@ export default function EditProductImagesScreen() {
     const maxItems = 10;
 
     const { uploadFiles, isUploading, uploadedFiles } = useUploadFile(FILE_UPLOAD);
+
+    useEffect(() => {
+        if (!currentProduct) return;
+
+        setLocalImages(currentProduct.images.map((image) => image.url));
+        setUploadedImages([]);
+    }, [currentProduct]);
 
     useEffect(() => {
         if (uploadedFiles.length > 0) {
@@ -111,10 +117,13 @@ export default function EditProductImagesScreen() {
     }, [previewIndex]);
 
     const handleSave = () => {
+        if (!currentProduct) return;
         const finalImages = [...uploadedImages, ...localImages];
         updateProductImages(finalImages, Number(currentProduct.id));
         router.back();
     };
+
+    if (!currentProduct) return null;
 
     return (
         <>

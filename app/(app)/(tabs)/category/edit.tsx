@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import {
     Platform,
@@ -34,9 +34,6 @@ export default function Screen() {
     const theme = useTheme();
     const { error, updateCategory, currentCategory, loading } = useCategory();
 
-    if (!currentCategory) return;
-
-
     const {
         control,
         handleSubmit,
@@ -44,15 +41,23 @@ export default function Screen() {
     } = useForm({
         resolver: zodResolver(schema),
         defaultValues: {
-            name: currentCategory.name,
-            name_ar: currentCategory.name_ar,
-            image: IMAGE_URL + currentCategory.image,
+            name: currentCategory?.name ?? '',
+            name_ar: currentCategory?.name_ar ?? '',
+            image: currentCategory ? IMAGE_URL + currentCategory.image : '',
         }
     });
 
-
+    useEffect(() => {
+        if (!currentCategory) return;
+        reset({
+            name: currentCategory.name,
+            name_ar: currentCategory.name_ar,
+            image: IMAGE_URL + currentCategory.image,
+        });
+    }, [currentCategory, reset]);
 
     const onSubmit = async (data: any) => {
+        if (!currentCategory) return;
         data.image = data.image.replace(IMAGE_URL, "");
         await updateCategory(data, Number(currentCategory.id));
         if (error) {
@@ -63,6 +68,8 @@ export default function Screen() {
             toast.success('Category added successfully');
         }
     };
+
+    if (!currentCategory) return null;
 
     return (
         <View

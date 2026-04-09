@@ -15,7 +15,7 @@ interface CardProps {
 }
 
 const VariantCard: React.FC<CardProps> = ({ item, isAdmin = false, name }) => {
-    const { getVariant, currentVariant } = useVariant();
+    const { getVariant } = useVariant();
     const onPress = () => {
         getVariant(Number(item.id));
         router.navigate(`./variant/item/${item.id}`);
