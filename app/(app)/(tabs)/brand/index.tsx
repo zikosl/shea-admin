@@ -78,7 +78,6 @@ export default function Brand() {
                         title={item.name}
                         style={{ padding: 10 }}
                         left={() => {
-                            console.log(IMAGE_URL + item.image)
                             return <Avatar.Image
                                 size={48}
 

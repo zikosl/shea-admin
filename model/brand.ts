@@ -25,10 +25,10 @@ export class BrandModel extends GlobalService {
             const res: any = await this.executeGraphQL(FIND_ONE_BRAND, {
                 id
             })
-            console.log(res)
+
             return res.findOneBrand;
         } catch (error) {
-            console.log(error)
+
             throw new Error("Brand Not found");
         }
     }

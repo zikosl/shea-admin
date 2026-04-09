@@ -30,7 +30,7 @@ export class GlobalService {
             const response = await this.graphqlClient.request(query, variables, auth);
             return response as T;
         } catch (error: any) {
-            console.log(error)
+
             if (error.response.status == 401) {
                 this.logout();
             }

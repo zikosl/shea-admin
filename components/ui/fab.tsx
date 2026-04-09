@@ -1,34 +1,50 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { StyleSheet, ViewStyle } from 'react-native';
-import { FAB as PaperFAB, useTheme } from 'react-native-paper';
+import { StyleSheet, View, ViewStyle } from 'react-native';
+import { Badge, FAB as PaperFAB, useTheme } from 'react-native-paper';
 
 type FABProps = {
     onPress: () => void;
     style?: ViewStyle;
     iconName?: keyof typeof Ionicons.glyphMap;
+    badge?: string | number;
+    badgeStyle?: ViewStyle;
 };
 
-const FAB: React.FC<FABProps> = ({ onPress, style, iconName = 'add' }) => {
-    const theme = useTheme()
+const FAB: React.FC<FABProps> = ({ onPress, style, iconName = 'add', badge, badgeStyle }) => {
+    const theme = useTheme();
+
     return (
-        <PaperFAB
-            style={[styles.fab, style, { backgroundColor: theme.colors.background }]}
-            color={theme.colors.onPrimaryContainer}
-            icon={({ size, color }) => (
-                <Ionicons name={iconName} size={size} color={color} />
+        <View style={[styles.container, style]}>
+            <PaperFAB
+                icon={({ size, color }) => <Ionicons name={iconName} size={size} color={color} />}
+                onPress={onPress}
+                mode="elevated"
+                style={[styles.fab, { backgroundColor: theme.colors.background }]}
+                color={theme.colors.onPrimaryContainer}
+            />
+            {badge && (
+                <Badge style={[styles.badge, badgeStyle]} size={24}>
+                    {badge}
+                </Badge>
             )}
-            onPress={onPress}
-            mode="elevated" // gives it shadow on Android
-        />
+        </View>
     );
 };
 
 const styles = StyleSheet.create({
-    fab: {
+    container: {
         position: 'absolute',
         bottom: 24,
         right: 24,
+    },
+    fab: {
+        // FAB styling already handled by react-native-paper
+    },
+    badge: {
+        position: 'absolute',
+        top: -6,
+        right: -6,
     },
 });
 

@@ -25,10 +25,8 @@ export class ProductTypeModel extends GlobalService {
             const res: any = await this.executeGraphQL(FIND_ONE_PRODUCT_TYPE, {
                 id
             })
-            console.log(res)
             return res.findOneProductType;
         } catch (error) {
-            console.log(error)
             throw new Error("ProductType Not found");
         }
     }

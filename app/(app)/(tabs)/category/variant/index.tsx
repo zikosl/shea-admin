@@ -73,6 +73,7 @@ export default function Screen() {
         loadVariants(1);
     }, [currentProduct.id]);
 
+
     return (
         <View
             style={{
@@ -143,7 +144,7 @@ export default function Screen() {
                 )}
             </View>
 
-            <FAB onPress={() => router.navigate('./variant/add')} />
+            <FAB badge={currentProduct.variants.length} onPress={() => router.navigate('./variant/add')} />
         </View>
     );
 }

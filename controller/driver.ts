@@ -51,7 +51,7 @@ class DriverController {
             const driver = await this.model.get(id);
             this.state.currentDriver.set(driver);
         } catch (err: any) {
-            console.log(err)
+
             this.state.error.set(err.message);
         } finally {
             this.state.loading.set(false);

@@ -9,9 +9,9 @@ export class VariantModel extends GlobalService {
     //     this.product = product
     // }
 
-    async post(productId: number, data: VariantInputForm[]): Promise<ProductAttribute[]> {
+    async post(productId: number, data: VariantInputForm[]): Promise<Variant[]> {
         try {
-            const res = await this.executeGraphQL<{ createVariant: ProductAttribute[] }>(CREATE_VARIANT, {
+            const res = await this.executeGraphQL<{ createVariant: Variant[] }>(CREATE_VARIANT, {
                 productId,
                 data
             })
@@ -46,7 +46,7 @@ export class VariantModel extends GlobalService {
 
     async put(variant: Partial<VariantInput>, id: number): Promise<Variant> {
         try {
-            console.log(variant, id)
+
             const res = await this.executeGraphQL<{ updateVariant: Variant }>(UPDATE_VARIANT, {
                 id,
                 data: variant

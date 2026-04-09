@@ -23,7 +23,7 @@ const VariantDetailStatic: React.FC = ({ }) => {
 
             {/* Info */}
             <SectionHeader title="Variant Details" actionLabel="Edit" onAction={() => router.navigate("./edit-variant")} />
-            <InfoCard name={variant.name} description={variant.sku} chips={variant.values.map(v => v.value.value)} />
+            <InfoCard name={variant.name} description={variant.sku} chips={variant.tags.map(v => v.value)} />
 
             {/* Variants */}
         </ScrollView>

@@ -50,7 +50,7 @@ class NicheController {
             const niche = await this.model.get(id);
             this.state.currentNiche.set(niche);
         } catch (err: any) {
-            console.log(err)
+
             this.state.error.set(err.message);
         } finally {
             this.state.loading.set(false);

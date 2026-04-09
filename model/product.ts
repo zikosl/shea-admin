@@ -27,10 +27,10 @@ export class ProductModel extends GlobalService {
             const res: any = await this.executeGraphQL(FIND_ONE_PRODUCT, {
                 id
             })
-            console.log(res)
+
             return res.findOneProductTemplate;
         } catch (error) {
-            console.log(error)
+
             throw new Error("Product Not found");
         }
     }

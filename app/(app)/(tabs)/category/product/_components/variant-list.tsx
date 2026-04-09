@@ -1,59 +1,62 @@
 import React, { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Card, Chip, IconButton, Text, useTheme } from "react-native-paper";
+import { Card, Chip, Text, useTheme } from "react-native-paper";
 
-type AttributeValue = {
+type Tag = {
     id?: string | number;
     value: string;
-    // image?: string;
 };
 
-type ProductAttribute = {
-    attribute: { name: string };
-    values: AttributeValue[];
-};
-
-type AttributeListProps = {
-    attributes: ProductAttribute[];
-    onEditValue?: (attributeName: string, value: AttributeValue) => void;
-    onPressValue?: (attributeName: string, value: AttributeValue) => void;
+type TagListProps = {
+    tags: Tag[];
+    onEditTag?: (tag: Tag) => void;
+    onPressTag?: (tag: Tag) => void;
     /** how many chips to show before collapsing */
     previewCount?: number;
 };
 
-export const AttributeList: React.FC<AttributeListProps> = React.memo(
-    ({ attributes, onEditValue, onPressValue, previewCount = 6 }) => {
+export const TagList: React.FC<TagListProps> = React.memo(
+    ({ tags, onEditTag, onPressTag, previewCount = 6 }) => {
         const theme = useTheme();
-        const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+        const [expanded, setExpanded] = useState(false);
 
         const toggleExpanded = useCallback(
-            (attrName: string) =>
-                setExpanded((s) => ({ ...s, [attrName]: !s[attrName] })),
+            () => setExpanded((s) => !s),
             []
         );
 
-        const renderChips = useCallback(
-            (attrName: string, values: AttributeValue[]) => {
-                const isExpanded = !!expanded[attrName];
-                const showAll = isExpanded || values.length <= previewCount;
-                const visible = showAll ? values : values.slice(0, previewCount);
-                const hiddenCount = Math.max(0, values.length - visible.length);
+        const showAll = expanded || tags.length <= previewCount;
+        const visible = showAll ? tags : tags.slice(0, previewCount);
+        const hiddenCount = Math.max(0, tags.length - visible.length);
 
-                return (
+        return (
+            <Card style={[styles.card, { backgroundColor: theme.colors.surfaceVariant }]}>
+                <Card.Content style={styles.cardContent}>
+                    <View style={styles.header}>
+                        <Text variant="titleMedium" numberOfLines={1} style={styles.title}>
+                            Tags
+                        </Text>
+                        <View style={styles.headerRight}>
+                            <Text variant="bodySmall" style={styles.count}>
+                                {tags.length}
+                            </Text>
+                        </View>
+                    </View>
+
                     <View style={styles.chipsWrap}>
-                        {visible.map((v) => {
-                            const key = v.id ?? v.value;
+                        {visible.map((tag) => {
+                            const key = tag.id ?? tag.value;
                             return (
                                 <Chip
-                                    key={`${attrName}-${key}`}
+                                    key={`tag-${key}`}
                                     mode="flat"
-                                    onPress={() => onPressValue?.(attrName, v)}
-                                    onLongPress={() => onEditValue?.(attrName, v)}
+                                    onPress={() => onPressTag?.(tag)}
+                                    onLongPress={() => onEditTag?.(tag)}
                                     style={[styles.chip, { backgroundColor: theme.colors.surface }]}
                                     textStyle={styles.chipText}
-                                    accessibilityLabel={`Value ${v.value} of ${attrName}`}
+                                    accessibilityLabel={`Tag ${tag.value}`}
                                 >
-                                    {v.value}
+                                    {tag.value}
                                 </Chip>
                             );
                         })}
@@ -61,69 +64,31 @@ export const AttributeList: React.FC<AttributeListProps> = React.memo(
                         {hiddenCount > 0 && (
                             <Chip
                                 mode="outlined"
-                                onPress={() => toggleExpanded(attrName)}
+                                onPress={toggleExpanded}
                                 style={styles.moreChip}
-                                accessibilityLabel={`Show ${hiddenCount} more values for ${attrName}`}
+                                accessibilityLabel={`Show ${hiddenCount} more tags`}
                             >
                                 +{hiddenCount} more
                             </Chip>
                         )}
-                        {isExpanded && values.length > previewCount && (
+                        {expanded && tags.length > previewCount && (
                             <Chip
                                 mode="flat"
-                                onPress={() => toggleExpanded(attrName)}
+                                onPress={toggleExpanded}
                                 style={styles.collapseChip}
-                                accessibilityLabel={`Collapse ${attrName}`}
+                                accessibilityLabel="Collapse tags"
                             >
                                 Collapse
                             </Chip>
                         )}
                     </View>
-                );
-            },
-            [expanded, onEditValue, onPressValue, previewCount, theme.colors.surface, toggleExpanded]
-        );
-
-        return (
-            <View style={styles.container}>
-                {attributes.map((attr) => {
-                    const name = attr.attribute.name;
-                    const count = attr.values.length;
-                    return (
-                        <Card key={name} style={[styles.card, { backgroundColor: theme.colors.surfaceVariant }]}>
-                            <Card.Content style={styles.cardContent}>
-                                <View style={styles.header}>
-                                    <Text variant="titleMedium" numberOfLines={1} style={styles.title}>
-                                        {name}
-                                    </Text>
-                                    <View style={styles.headerRight}>
-                                        <Text variant="bodySmall" style={styles.count}>
-                                            {count}
-                                        </Text>
-                                        <IconButton
-                                            icon={expanded[name] ? "chevron-up" : "chevron-down"}
-                                            size={18}
-                                            onPress={() => toggleExpanded(name)}
-                                            accessibilityLabel={`${expanded[name] ? "Collapse" : "Expand"} ${name}`}
-                                            style={styles.chev}
-                                        />
-                                    </View>
-                                </View>
-
-                                {renderChips(name, attr.values)}
-                            </Card.Content>
-                        </Card>
-                    );
-                })}
-            </View>
+                </Card.Content>
+            </Card>
         );
     }
 );
 
 const styles = StyleSheet.create({
-    container: {
-        gap: 12, // modern spacing between cards; supported on RN 0.71+; if unsupported replace with marginBottom per card
-    },
     card: {
         borderRadius: 12,
         elevation: 2,
@@ -152,13 +117,10 @@ const styles = StyleSheet.create({
         opacity: 0.7,
         marginRight: 4,
     },
-    chev: {
-        margin: 0,
-    },
     chipsWrap: {
         flexDirection: "row",
         flexWrap: "wrap",
-        gap: 8, // use RN 0.71+; otherwise use marginRight/marginBottom on chips
+        gap: 8,
         marginTop: 4,
     },
     chip: {

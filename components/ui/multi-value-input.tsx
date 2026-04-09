@@ -17,6 +17,7 @@ interface MultiValueInputProps {
     control: Control<FieldValues, any, FieldValues>;
     label?: string;
     defaultValues?: string[];
+    callback?: (_: any) => any;
     placeholder?: string;
     /** If true, prevent duplicate items (default: true) */
     unique?: boolean;
@@ -43,6 +44,7 @@ export default function MultiValueInput({
     normalize,
     inputProps,
     defaultValues,
+    callback,
     disabled = false,
     fieldError
 }: MultiValueInputProps) {
@@ -64,6 +66,7 @@ export default function MultiValueInput({
     const canAddCandidate = (raw: string) => {
         const v = applyNormalize(raw);
         if (!v) return false;
+
         if (unique && value.some((item: string) => applyNormalize(String(item)) === v)) return false;
         if (typeof maxItems === "number" && value.length >= maxItems) return false;
         return true;
@@ -107,6 +110,8 @@ export default function MultiValueInput({
     };
 
     const onChangeText = (t: string) => {
+        if (callback) t = callback(t);
+
         setText(t);
         // auto-split if separators are present and user typed/pasted a list
         const containsSep = separators.some((s) => t.includes(s));
@@ -205,11 +210,11 @@ const styles = StyleSheet.create({
         marginTop: 12,
         flexDirection: "row",
         flexWrap: "wrap",
-        gap: 8,
+        gap: 2,
     },
     chip: {
         borderRadius: 20,
-        marginVertical: 4,
-        marginRight: 8,
+        marginVertical: 2,
+        marginRight: 2,
     },
 });

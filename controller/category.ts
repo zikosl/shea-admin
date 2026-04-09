@@ -50,7 +50,7 @@ class CategoryController {
             const category = await this.model.get(id);
             this.state.currentCategory.set(category);
         } catch (err: any) {
-            console.log(err)
+
             this.state.error.set(err.message);
         } finally {
             this.state.loading.set(false);

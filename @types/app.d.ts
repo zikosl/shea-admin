@@ -268,6 +268,9 @@ type ProductTemplateResult = {
     totalProductTemplates: number;
 }
 
+type VariantInputForm = {
+    tags: string[]
+}
 
 
 

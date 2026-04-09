@@ -41,7 +41,7 @@ export class DriverModel extends GlobalService {
             })
             return res.findOneDriver;
         } catch (error) {
-            console.log(error)
+
             throw new Error("Driver Not found");
         }
     }

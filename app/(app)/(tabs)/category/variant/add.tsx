@@ -1,51 +1,35 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { FlashList } from "@shopify/flash-list";
-import React, { useMemo, useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
-import { Dimensions, Platform, StatusBar, StyleSheet, View } from "react-native";
-import { useTheme } from "react-native-paper";
+import React, { useState } from "react";
+import { useFieldArray, useForm } from "react-hook-form";
+import { Platform, ScrollView, StatusBar, View } from "react-native";
+import { Button, IconButton, useTheme } from "react-native-paper";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { toast } from "sonner-native";
-import z from "zod";
+import { z } from "zod";
 
-import CardItem from "@/components/ui/card-item";
+import ConfirmDialog from "@/components/ui/dialog";
+import FAB from "@/components/ui/fab";
 import { FormHeader } from "@/components/ui/form-header";
-import MultiSelect from "@/components/ui/multi-select";
 import MultiValueInput from "@/components/ui/multi-value-input";
-import { Wizard } from "@/components/ui/wizard";
-import { useAttribute } from "@/hooks/use-attribute";
 import { useProduct } from "@/hooks/use-product";
 import { useVariant } from "@/hooks/use-variant";
-import { deleteByKey, generateData, generateVariants, mergeVariants } from "@/lib/generator";
 import { router } from "expo-router";
+import { toast } from "sonner-native";
 
-// Constants
+// ✅ Schema
 const schema = z.object({
-    attributes: z.array(z.string()).min(1, 'At least one option is required'),
+    variants: z.array(
+        z.array(z.string().min(1, "At least one tag is required"))
+    ),
 });
 
-const { width } = Dimensions.get("window");
-const ITEM_MARGIN = 8;
-const NUM_COLUMNS = 3;
-const ITEM_WIDTH = (width - ITEM_MARGIN * (NUM_COLUMNS + 1)) / NUM_COLUMNS;
+type FormValues = z.infer<typeof schema>;
 
-const styles = StyleSheet.create({
-    container: {
-        padding: ITEM_MARGIN,
-    },
-    item: {
-        margin: ITEM_MARGIN / 2,
-    },
-});
-
-// Main Component
 export default function ExampleScreen() {
     const insets = useSafeAreaInsets();
     const theme = useTheme();
-    const { attributes, getAttributeById, listAttributes } = useAttribute();
-    const { error, createVariant, loading } = useVariant();
+    const { createVariant, loading } = useVariant();
     const { currentProduct } = useProduct();
-    const [stepError, setStepError] = useState<Record<string, string>>({});
+    const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
 
     if (!currentProduct) return null;
 
@@ -53,70 +37,31 @@ export default function ExampleScreen() {
         control,
         handleSubmit,
         reset,
-        trigger,
-        watch,
-        formState: { errors }
-    } = useForm({
-        mode: 'onChange',
+        formState: { errors },
+    } = useForm<FormValues>({
+        mode: "onChange",
         resolver: zodResolver(schema),
-        defaultValues: { attributes: [] }
+        defaultValues: {
+            variants: [[]], // ✅ must match schema
+        },
     });
 
-    // Memoized options for MultiSelect
-    const options = useMemo(
-        () => attributes.map(v => ({ value: v.id.toString(), label: v.name })),
-        [attributes]
-    );
+    // ✅ Field Array for dynamic variants
+    const { fields, append, remove } = useFieldArray({
+        control,
+        name: "variants",
+    });
 
-    const allValues = watch();
-    const selectedAttributes = useWatch({ control, name: "attributes" });
-
-    // Generate preview items
-
-    const defaultAttributes = useMemo(() => {
-        const attributes: Record<string, string[]> = {};
-        currentProduct.productAttributes.map((v) => {
-            if (v.values.length > 0) {
-                attributes[v.attribute.id] = v.values.map(v => v.value)
-            }
-        })
-        return attributes;
-    }, [])
-
-    const items = useMemo(() => {
-        const updated = mergeVariants(deleteByKey(allValues, "attributes"), defaultAttributes);
-        const result = generateVariants(updated, defaultAttributes);
-        console.log(result)
-        return result;
-    }, [allValues, defaultAttributes]);
-    // Dynamic schema based on selected attributes
-    const dynamicSchema = useMemo(() => {
-        let shape: any = {
-            attributes: z.array(z.string()).min(1),
-        };
-        selectedAttributes?.forEach((attr: string) => {
-            const name = getAttributeById(attr)?.name;
-            shape[attr.toString()] = z.array(z.string()).min(1, `${name} is required`);
-        });
-        return z.object(shape);
-    }, [selectedAttributes]);
-
-    const dynamicResolver = zodResolver(dynamicSchema);
-
-    // Wizard step change handler
-    const onStepChange = (_: number) => { };
-
-    // Submit handler
-    const onSubmit = async (_: any) => {
-        const updated = deleteByKey(allValues, "attributes");
-        const data = generateData(updated);
-        await createVariant(Number(currentProduct.id), data);
-        if (error) {
-            toast.error('Variants cannot be added');
-        } else {
+    // ✅ Submit handler
+    const onSubmit = async (data: FormValues) => {
+        const formattedData = data.variants.map((tags) => ({ tags }));
+        try {
+            await createVariant(Number(currentProduct.id), formattedData);
             reset();
             router.back();
-            toast.success('Variants added successfully');
+            toast.success("Variants added successfully");
+        } catch (err) {
+            toast.error("Variants cannot be added");
         }
     };
     return (
@@ -124,68 +69,79 @@ export default function ExampleScreen() {
             style={{
                 flex: 1,
                 backgroundColor: theme.colors.background,
-                paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : insets.top,
+                paddingTop:
+                    Platform.OS === "android"
+                        ? StatusBar.currentHeight
+                        : insets.top,
+                paddingBottom: insets.bottom
             }}
         >
             <FormHeader title="Add Variant" />
-            <Wizard
-                initialIndex={0}
-                onStepChange={onStepChange}
-                loading={loading}
-                onFinish={handleSubmit(onSubmit)}
+
+            <ScrollView
+                showsVerticalScrollIndicator={false}
+                style={{
+                    padding: 12,
+                }}
             >
-                <Wizard.Step title="Attributes"
-                    validate={
-                        async () => {
-                            const state = await trigger("attributes")
-                            return state
+                {fields.map((field, index) => (
+                    <View
+                        key={field.id}
+                        style={{
+                            // padding: 16,
+                            marginVertical: 5,
+                            borderRadius: 14,
+                            display: "flex",
+                            flexDirection: "row",
+                            gap: 1
                         }}
-                >
-                    <MultiSelect name="attributes" control={control} options={options} />
-                </Wizard.Step>
-
-                <Wizard.Step
-                    title="Values"
-                    validate={async () => {
-                        const result = await dynamicSchema.safeParseAsync(watch());
-                        if (Object.keys(defaultAttributes).length > 0)
-                            return true
-                        const errors: Record<string, string> = {}
-                        result.error?.issues.map((v, i) => {
-                            errors[v.path[0].toString()] = v.message
-                        })
-                        setStepError(errors)
-                        return result.success;
-                    }}
-                >
-                    {selectedAttributes?.length > 0 &&
-                        selectedAttributes.map((attr: string, i: number) => (
+                    >
+                        <View style={{ flex: 1 }}>
                             <MultiValueInput
-                                key={i}
-                                name={attr.toString()}
-                                fieldError={stepError[attr]}
-                                defaultValues={defaultAttributes[attr]}
-                                label={getAttributeById(attr)?.name}
+                                callback={(v: string) => v.toUpperCase()}
+                                name={`variants.${index}`}
                                 control={control}
+                                placeholder="Enter tags separated by commas"
+                                fieldError={errors.variants?.[index]?.message}
                             />
-                        ))}
-                </Wizard.Step>
-
-                <Wizard.Step title="Preview">
-                    <FlashList
-                        data={items}
-                        numColumns={NUM_COLUMNS}
-                        estimatedItemSize={ITEM_WIDTH}
-                        keyExtractor={(item, index) => `${item}-${index}`}
-                        renderItem={({ item }) => (
-                            <View style={styles.item}>
-                                <CardItem title={item} />
-                            </View>
+                        </View>
+                        {fields.length > 1 && (
+                            <IconButton
+                                icon="close"
+                                size={18}
+                                style={{ padding: 0, margin: 0 }}
+                                iconColor={theme.colors.error}
+                                onPress={() => setDeleteIndex(index)}
+                            />
                         )}
-                        contentContainerStyle={styles.container}
-                    />
-                </Wizard.Step>
-            </Wizard>
-        </View >
+                    </View>
+                ))}
+            </ScrollView>
+            <Button
+                mode="contained"
+                style={{ marginHorizontal: 16 }}
+                onPress={handleSubmit(onSubmit)}
+            >
+                Create Variants
+            </Button>
+            <FAB
+                onPress={() => append([[]])}
+                style={{ bottom: 90 }}
+            />
+            <ConfirmDialog
+                visible={deleteIndex !== null}
+                title="Remove Variant"
+                message="Are you sure you want to delete this variant?"
+                confirmText="Delete"
+                cancelText="Cancel"
+                onCancel={() => setDeleteIndex(null)}
+                onConfirm={() => {
+                    if (deleteIndex !== null) {
+                        remove(deleteIndex);
+                        setDeleteIndex(null);
+                    }
+                }}
+            />
+        </View>
     );
 }

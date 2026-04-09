@@ -50,7 +50,7 @@ class ProductTypeController {
             const productType = await this.model.get(id);
             this.state.currentProductType.set(productType);
         } catch (err: any) {
-            console.log(err)
+
             this.state.error.set(err.message);
         } finally {
             this.state.loading.set(false);

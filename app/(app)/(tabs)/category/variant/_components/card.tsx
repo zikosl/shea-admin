@@ -62,7 +62,7 @@ const VariantCard: React.FC<CardProps> = ({ item, isAdmin = false, name }) => {
                 </Text>
 
                 <View style={styles.chipRow}>
-                    {item.values.slice(0, 3).map((v, key) => (
+                    {item.tags.slice(0, 3).map((v, key) => (
                         <Chip
                             key={key}
                             mode="flat"
@@ -75,10 +75,10 @@ const VariantCard: React.FC<CardProps> = ({ item, isAdmin = false, name }) => {
                                 { color: theme.colors.onSecondaryContainer },
                             ]}
                         >
-                            {v.value.value}
+                            {v.value}
                         </Chip>
                     ))}
-                    {item.values.length > 3 && (
+                    {item.tags.length > 3 && (
                         <Chip
                             mode="flat"
                             style={[
@@ -87,7 +87,7 @@ const VariantCard: React.FC<CardProps> = ({ item, isAdmin = false, name }) => {
                             ]}
                             textStyle={styles.chipText}
                         >
-                            +{item.values.length - 3}
+                            +{item.tags.length - 3}
                         </Chip>
                     )}
                 </View>

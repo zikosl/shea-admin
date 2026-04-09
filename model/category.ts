@@ -25,10 +25,10 @@ export class CategoryModel extends GlobalService {
             const res: any = await this.executeGraphQL(FIND_ONE_CATEGORY, {
                 id
             })
-            console.log(res)
+
             return res.findOneCategory;
         } catch (error) {
-            console.log(error)
+
             throw new Error("Category Not found");
         }
     }

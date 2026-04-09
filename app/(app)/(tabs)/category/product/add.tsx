@@ -43,7 +43,6 @@ export default function Screen() {
     const { loading, createProduct, error } = useProduct()
     const { currentProductType } = useProductType()
 
-    console.log(brands)
 
     const {
         control,
@@ -65,7 +64,6 @@ export default function Screen() {
     const onSubmit = async (data: any) => {
         data.product_type_id = currentProductType?.id;
         data.brand_id = parseInt(data.brand_id)
-        // console.log(data)
         await createProduct(data);
 
         if (error) {

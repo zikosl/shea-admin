@@ -9,7 +9,6 @@ import { ScrollView } from 'react-native-gesture-handler';
 import { useTheme } from 'react-native-paper';
 import { InfoCard } from '../../_components/info-card';
 import { SectionHeader } from '../../_components/section-header';
-import { AttributeList } from '../_components/variant-list';
 
 
 const ProductDetailStatic: React.FC = ({ }) => {
@@ -46,9 +45,8 @@ const ProductDetailStatic: React.FC = ({ }) => {
 
                 {/* Variants */}
                 <SectionHeader title="Variants" actionLabel="Add" onAction={onAddVariant} />
-                <AttributeList attributes={product.productAttributes} onEditValue={onEditVariant} />
             </ScrollView>
-            <FAB onPress={onVariants} iconName='color-palette-outline' />
+            <FAB badge={product.variants.length > 0 ? product.variants.length : undefined} onPress={onVariants} iconName='color-palette-outline' />
         </>
 
     );

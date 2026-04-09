@@ -25,10 +25,10 @@ export class NicheModel extends GlobalService {
             const res: any = await this.executeGraphQL(FIND_ONE_NICHE, {
                 id
             })
-            console.log(res)
+
             return res.findOneNiche;
         } catch (error) {
-            console.log(error)
+
             throw new Error("Niche Not found");
         }
     }

@@ -51,7 +51,7 @@ class PartnerController {
             const partner = await this.model.get(id);
             this.state.currentPartner.set(partner);
         } catch (err: any) {
-            console.log(err)
+
             this.state.error.set(err.message);
         } finally {
             this.state.loading.set(false);
@@ -83,7 +83,7 @@ class PartnerController {
         try {
             let res = await this.model.post(partner);
             // Refresh the list after creation
-            console.log(res)
+
             this.state.partners.set([res, ...this.state.partners.get()])
         } catch (err: any) {
             this.state.error.set(err.message);

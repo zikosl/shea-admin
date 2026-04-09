@@ -3,14 +3,14 @@
 
 import { router } from 'expo-router';
 import React from 'react';
-import { Appbar } from 'react-native-paper';
+import { Appbar, useTheme } from 'react-native-paper';
 
 type HeaderProps = {
     title: string;
 };
 
 export const FormHeader = ({ title }: HeaderProps) => {
-
+    const theme = useTheme();
     return (
         <Appbar.Header
             style={{ paddingTop: 0, height: 56 }} // default height is 56

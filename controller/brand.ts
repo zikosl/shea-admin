@@ -50,7 +50,7 @@ class BrandController {
             const brand = await this.model.get(id);
             this.state.currentBrand.set(brand);
         } catch (err: any) {
-            console.log(err)
+
             this.state.error.set(err.message);
         } finally {
             this.state.loading.set(false);

@@ -41,7 +41,6 @@ export default function Screen() {
         reset,
         formState: { errors }
     } = useForm({ resolver: zodResolver(schema) });
-    console.log(errors)
 
 
 

@@ -77,12 +77,14 @@ class VariantController {
             // Refresh the list after creation
             const product = productController.currentProduct.get();
             if (product)
-                productController.setCurrentProduct({ ...product, productAttributes: res })
+                productController.setCurrentProduct({ ...product, variants: [...product.variants, ...res] })
             return res
         } catch (err: any) {
             this.state.error.set(err.message);
+            return err
         } finally {
             this.state.loading.set(false);
+            return false
         }
     }
     async put(variant: Partial<VariantInput>, id: number) {

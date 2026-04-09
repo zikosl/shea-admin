@@ -9,10 +9,8 @@ export const FIND_ONE_VARIANT = gql`
         }
         name
         sku
-        values{
-          value{
-            value
-          }
+        tags{
+          value
         }
     }
   }
@@ -28,10 +26,8 @@ export const FIND_MANY_VARIANTS = gql`
         }
         name
         sku
-        values{
-          value{
-            value
-          }
+        tags{
+          value
         }
       }
       totalVariants

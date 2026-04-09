@@ -5,7 +5,7 @@ import {
     View,
     type LayoutChangeEvent,
     type StyleProp,
-    type ViewStyle,
+    type ViewStyle
 } from "react-native";
 import { Button, IconButton, Text, useTheme } from "react-native-paper";
 

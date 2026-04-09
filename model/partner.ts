@@ -41,7 +41,7 @@ export class PartnerModel extends GlobalService {
             })
             return res.findOnePartner;
         } catch (error) {
-            console.log(error)
+
             throw new Error("Partner Not found");
         }
     }
