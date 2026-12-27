@@ -1,6 +1,8 @@
 import Input from '@/components/ui/input';
 import { EyeIcon, EyeOffIcon, LockIcon, PersonIcon } from '@/extra/icons';
 import { useAuth } from '@/hooks/use-auth';
+import { AppText } from '@/features/admin/ui';
+import { radius, spacing } from '@/constants/design';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
@@ -8,14 +10,13 @@ import { useForm } from 'react-hook-form';
 import {
     KeyboardAvoidingView,
     Platform,
+    ScrollView,
     StyleSheet,
-    View,
 } from 'react-native';
 import {
     ActivityIndicator,
     Button,
     TextInput as PaperTextInput,
-    Text,
     useTheme,
 } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -26,8 +27,7 @@ const signInSchema = z.object({
     email: z.string().min(1, 'Email is required').email('Enter a valid email'),
     password: z
         .string()
-        .min(1, 'Password is required')
-        .min(8, 'Password must be at least 8 characters'),
+        .min(1, 'Password is required'),
 });
 
 type SignInSchema = z.infer<typeof signInSchema>;
@@ -60,6 +60,8 @@ export default function SignInScreen(): React.ReactElement {
         setIsLoading(true);
         try {
             await signIn(values.email, values.password);
+        } catch {
+            // The authentication state displays the error.
         } finally {
             setIsLoading(false);
         }
@@ -70,19 +72,13 @@ export default function SignInScreen(): React.ReactElement {
             style={[styles.wrapper, { paddingTop: insets.top, backgroundColor: theme.colors.background }]}
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
-            <View style={styles.container}>
-                <Text
-                    variant="headlineMedium"
-                    style={[styles.title, { color: theme.colors.onBackground }]}
-                >
+            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.container, { paddingBottom: spacing.xl + insets.bottom }]}>
+                <AppText roleStyle="title" accessibilityRole="header" style={styles.title}>
                     Welcome back
-                </Text>
-                <Text
-                    variant="bodyMedium"
-                    style={[styles.subtitle, { color: theme.colors.onSurfaceVariant }]}
-                >
+                </AppText>
+                <AppText tone="secondary" style={styles.subtitle}>
                     Sign in to continue
-                </Text>
+                </AppText>
 
                 <Input
                     name="email"
@@ -116,7 +112,7 @@ export default function SignInScreen(): React.ReactElement {
 
                 <Button
                     mode="contained"
-                    onPress={handleSubmit(onSubmit)}
+                    onPress={() => void handleSubmit(onSubmit)()}
                     disabled={isLoading}
                     style={styles.button}
                     contentStyle={styles.buttonContent}
@@ -129,7 +125,7 @@ export default function SignInScreen(): React.ReactElement {
                 >
                     {isLoading ? 'Signing in…' : 'Sign in'}
                 </Button>
-            </View>
+            </ScrollView>
         </KeyboardAvoidingView>
     );
 }
@@ -139,18 +135,17 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     container: {
-        flex: 1,
+        flexGrow: 1,
         justifyContent: 'center',
-        paddingHorizontal: 24,
+        paddingHorizontal: spacing.xl,
     },
     title: {
         textAlign: 'center',
         marginBottom: 4,
-        fontWeight: '700',
     },
     subtitle: {
         textAlign: 'center',
-        marginBottom: 32,
+        marginBottom: spacing.xxl,
     },
     input: {
         marginBottom: 16,
@@ -158,9 +153,11 @@ const styles = StyleSheet.create({
     },
     button: {
         marginTop: 8,
-        borderRadius: 8,
+        borderRadius: radius.control,
     },
     buttonContent: {
         paddingVertical: 10,
     },
 });
+
+

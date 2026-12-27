@@ -1,7 +1,0 @@
-export enum PricingName {
-  APP_TAX,
-  NORMAL_DELIVERY_TAX,
-  GROUP_DELIVERY_TAX,
-  STORE_TAX,
-  PICKUP_TAX
-}

@@ -1,26 +1,18 @@
 import { Slot } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
-import { useColorScheme } from 'react-native';
-import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { useTheme } from 'react-native-paper';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Toaster } from 'sonner-native';
-// import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ThemeProvider } from '@/extra/theme-provider';
 
+function AppContent() {
+  const theme = useTheme();
+  return <GestureHandlerRootView style={{ flex: 1 }}>
+    <StatusBar style={theme.dark ? 'light' : 'dark'} />
+    <Slot />
+    <Toaster />
+  </GestureHandlerRootView>;
+}
 export default function Root() {
-  // Set up the auth context and render our layout inside of it.
-  const colorSchema = useColorScheme();
-  useEffect(() => {
-    // AsyncStorage.removeItem("auth-user");
-
-  }, [])
-  return (
-    <ThemeProvider>
-      <GestureHandlerRootView>
-        <StatusBar style={colorSchema ? "dark" : "light"} />
-        <Slot />
-        <Toaster />
-      </GestureHandlerRootView>
-    </ThemeProvider>
-  );
+  return <ThemeProvider><AppContent /></ThemeProvider>;
 }

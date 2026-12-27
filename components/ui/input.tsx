@@ -1,60 +1,17 @@
 import React from 'react';
-import { Control, FieldValues, useController } from 'react-hook-form';
-import { HelperText, TextInput as PaperInput } from 'react-native-paper';
+import { Control, FieldValues, Path, useController } from 'react-hook-form';
+import { HelperText, TextInput, TextInputProps } from 'react-native-paper';
 
-type InputFormat = 'time' | 'number';
+type Props<T extends FieldValues> = Omit<TextInputProps, 'value' | 'onChangeText'> & {
+  name: Path<T>;
+  control: Control<T>;
+};
 
-interface InputTextProps {
-    name: string;
-    control: Control<FieldValues, any, FieldValues>;
-    label?: string;
-    placeholder?: string;
-    secureTextEntry?: boolean;
-    format?: InputFormat; // <-- new prop
+export default function Input<T extends FieldValues>({ name, control, ...props }: Props<T>) {
+  const { field, fieldState } = useController({ name, control });
+  return <>
+    <TextInput mode="outlined" {...props} value={String(field.value ?? '')} onChangeText={field.onChange}
+      onBlur={field.onBlur} error={!!fieldState.error} />
+    {fieldState.error && <HelperText type="error">{fieldState.error.message}</HelperText>}
+  </>;
 }
-
-const formatTime = (value: string) => {
-    // remove non-digits and limit to 4 characters
-    const digits = value.replace(/\D/g, '').slice(0, 4);
-    if (digits.length <= 2) return digits;
-    return `${digits.slice(0, 2)}:${digits.slice(2)}`;
-};
-
-const formatNumber = (value: string) => value.replace(/[^\d]/g, '');
-
-const Input: React.FC<InputTextProps> = ({ name, control, format, ...props }) => {
-    const {
-        field: { onChange, onBlur, value },
-        fieldState: { error },
-    } = useController({
-        name,
-        control,
-        defaultValue: '',
-    });
-
-    const handleChange = (text: string) => {
-        if (format === 'time') {
-            onChange(formatTime(text));
-        } else if (format === 'number') {
-            onChange(formatNumber(text));
-        } else {
-            onChange(text);
-        }
-    };
-
-    return (
-        <>
-            <PaperInput
-                mode="outlined"
-                value={value}
-                onChangeText={handleChange}
-                onBlur={onBlur}
-                error={!!error}
-                {...props}
-            />
-            {error && <HelperText type="error">{error.message}</HelperText>}
-        </>
-    );
-};
-
-export default Input;

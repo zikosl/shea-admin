@@ -1,8 +1,8 @@
 import { gql } from "graphql-request";
 
 const CREATE_PRODUCT = gql`
-  mutation createProductTemplate($brand_id: Int!, $description: String, $images: ImagesList, $name: String!, $product_type_id: Int!) {
-    createProductTemplate(brand_id: $brand_id,description:$description,images:$images,name:$name,product_type_id:$product_type_id) {
+  mutation createProductTemplate($brand_id: Int!, $category_id: Int!, $description: String, $images: ImagesList, $name: String!, $product_type_id: Int) {
+    createProductTemplate(category_id: $category_id, brand_id: $brand_id,description:$description,images:$images,name:$name,product_type_id:$product_type_id) {
       id
       name
       description
@@ -51,3 +51,5 @@ export {
   CREATE_PRODUCT, DELETE_PRODUCT, UPDATE_PRODUCT,
   UPDATE_PRODUCT_IMAGES
 };
+
+

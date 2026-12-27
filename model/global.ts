@@ -1,6 +1,6 @@
-import { REFRESH_TOKEN } from '@/api/mutations/auth';
+
 import { client } from '@/client';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { readSession, clearSession, validSession, expireSession } from '@/lib/session';
 import { GraphQLClient } from 'graphql-request';
 
 export class GlobalService {
@@ -12,29 +12,27 @@ export class GlobalService {
 
 
     protected async logout(): Promise<boolean> {
-        await AsyncStorage.removeItem("auth-user")
+        await clearSession()
         return true
     }
 
     // Generic GraphQL Executor
     protected async executeGraphQL<T>(query: string, variables?: object): Promise<T> {
         try {
-            let user = await AsyncStorage.getItem("auth-user");
+            const user = await validSession();
             let auth = {}
             if (user) {
-                let result: AuthPayload = JSON.parse(user);
                 auth = {
-                    authorization: `Bearer ${result.accessToken}`,
+                    authorization: `Bearer ${user.accessToken}`,
                 }
             }
             const response = await this.graphqlClient.request(query, variables, auth);
             return response as T;
         } catch (error: any) {
-            console.log(error)
-            if (error.response.status == 401) {
-                this.logout();
+            if (error.response?.status == 401) {
+                await expireSession();
             }
-            switch (error.response.status) {
+            switch (error.response?.status) {
                 case 404: error.message = "Please dont forget to fill all required fields"
                 case 400: error.message = "Please dont forget to fill all required fields"
             }
@@ -51,12 +49,6 @@ export class GlobalService {
         throw new Error(errorMessage);
     }
 
-    private async refreshToken(token: string): Promise<AuthPayload> {
-        const mutation = REFRESH_TOKEN;
-        const data = await this.graphqlClient.request<{ refreshToken: AuthPayload }>(
-            mutation,
-            { data: token }
-        );
-        return data.refreshToken;
-    }
+    protected session() { return readSession(); }
 }
+

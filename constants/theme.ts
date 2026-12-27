@@ -1,39 +1,38 @@
-import { MD3DarkTheme, MD3LightTheme } from "react-native-paper";
+import { MD3DarkTheme, MD3LightTheme } from 'react-native-paper';
+import { typography } from './design';
 
-const primaryColor = "#004aad";
+const appFonts = (fonts: typeof MD3LightTheme.fonts) => ({
+  ...fonts,
+  headlineMedium: { ...fonts.headlineMedium, ...typography.title },
+  titleLarge: { ...fonts.titleLarge, ...typography.section },
+  titleMedium: { ...fonts.titleMedium, ...typography.label },
+  bodyLarge: { ...fonts.bodyLarge, ...typography.body },
+  bodyMedium: { ...fonts.bodyMedium, ...typography.body },
+  bodySmall: { ...fonts.bodySmall, ...typography.caption },
+  labelLarge: { ...fonts.labelLarge, ...typography.button },
+  labelMedium: { ...fonts.labelMedium, ...typography.button },
+  labelSmall: { ...fonts.labelSmall, ...typography.tab },
+});
 
 export const LightTheme = {
-    ...MD3LightTheme,
-    colors: {
-        ...MD3LightTheme.colors,
-        primary: primaryColor,
-        primaryContainer: "#FFFFFF",
-        onPrimaryContainer: primaryColor,
-        onPrimary: "#FFFFFF", // text/icons on primary
-        secondary: "#FFB300", // accent (warm contrast)
-        background: "#FFFFFF",
-        surface: "#F8F9FA",
-        onSurface: "#1A1A1A",
-        surfaceVariant: "#E1E8F0",
-        outline: "#A1A1A1",
-        defaultColor: "#FFFFFF"
-    },
+  ...MD3LightTheme,
+  fonts: appFonts(MD3LightTheme.fonts),
+  colors: {
+    ...MD3LightTheme.colors,
+    primary: '#1855A5', onPrimary: '#FFFFFF',
+    primaryContainer: '#DCE9FF', onPrimaryContainer: '#123E78',
+    background: '#F5F7FA', surface: '#FFFFFF',
+    onSurface: '#192332', onSurfaceVariant: '#526174', outlineVariant: '#DCE2EA',
+  },
 };
-
 export const DarkTheme = {
-    ...MD3DarkTheme,
-    colors: {
-        ...MD3DarkTheme.colors,
-        primary: primaryColor,
-        primaryContainer: "#121212",
-        onPrimaryContainer: primaryColor,
-        onPrimary: "#FFFFFF",
-        secondary: "#FFD54F",
-        background: "#121212",
-        surface: "#1E1E1E",
-        onSurface: "#EAEAEA",
-        surfaceVariant: "#2C2C2C",
-        outline: "#666666",
-        defaultColor: "#FFFFFF"
-    },
+  ...MD3DarkTheme,
+  fonts: appFonts(MD3DarkTheme.fonts),
+  colors: {
+    ...MD3DarkTheme.colors,
+    primary: '#A8C8FF', onPrimary: '#003064',
+    primaryContainer: '#203F6A', onPrimaryContainer: '#DCE9FF',
+    background: '#111720', surface: '#1C2531',
+    onSurface: '#ECF1F8', onSurfaceVariant: '#B5C1D2', outlineVariant: '#354151',
+  },
 };
